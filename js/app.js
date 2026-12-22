@@ -49,7 +49,10 @@ const estado = Object.assign({ perfis: [], principal: null, signo: null }, carre
 const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
 const perfil = (id) => estado.perfis.find((p) => p.id === id);
 const principal = () => perfil(estado.principal) || null;
-const premiumAtivo = () => !!estado.premium || estado.previa === hojeISO();
+// Premium desligado por enquanto: tudo liberado. Para religar, mude para true
+// (as áreas pagas são as marcadas com premium: true em AREAS, no textos.js).
+const PREMIUM_LIGADO = false;
+const premiumAtivo = () => !PREMIUM_LIGADO || !!estado.premium || estado.previa === hojeISO();
 
 const cacheMapas = new Map();
 function mapaDe(p) {
@@ -174,7 +177,7 @@ function telaHoje() {
       ${hs.avisos.map((a) => `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">${a}</p></section>`).join("")}
       <section class="cartao">
         <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>Seu dia em detalhes</h2>${premium ? "" : `<button class="selo-premium" data-premium>${icone("estrela")}Premium</button>`}</div>
-        <div class="areas">${Object.values(hs.areas).sort((a, b) => a.premium - b.premium).map((a) => `
+        <div class="areas">${Object.values(hs.areas).sort((a, b) => (PREMIUM_LIGADO ? a.premium - b.premium : 0)).map((a) => `
           <div class="area ${a.premium && !premium ? "travada" : ""}">
             <div class="area-cab">${icone(a.icone)}<b>${a.nome}</b>${pontos(a.nota)}</div>
             <p>${a.texto}</p>
@@ -683,11 +686,11 @@ function telaPerfis() {
         <button class="btn perigo peq" data-excluir="${p.id}" aria-label="Excluir ${esc(p.nome)}">${icone("lixo")}</button></div></li>`;
     }).join("")}</ul></section>` : `<section class="cartao vazio"><p class="suave">Nenhum perfil ainda.</p></section>`}
     <a class="btn bloco" href="#mapa/novo">${icone("mais")} Adicionar pessoa</a>
-    <section class="cartao" style="margin-top:22px">
+    ${PREMIUM_LIGADO ? `<section class="cartao" style="margin-top:22px">
       <div class="cartao-cab"><span class="icone-redondo">${icone("estrela")}</span><h2>Astral Premium</h2></div>
       <p class="suave">${estado.premium ? "Ativo neste aparelho." : premiumAtivo() ? "Prévia grátis liberada hoje." : "Leituras diárias de carreira, dinheiro e saúde."}</p>
       ${premiumAtivo() ? "" : `<button class="btn sec" data-premium>Conhecer</button>`}
-    </section>`);
+    </section>` : ""}`);
   $app.querySelector("[data-premium]")?.addEventListener("click", abrirPremium);
   $app.querySelectorAll("[data-principal]").forEach((b) => b.addEventListener("click", () => { estado.principal = b.dataset.principal; estado.signo = "eu"; salvar(); telaPerfis(); }));
   $app.querySelectorAll("[data-excluir]").forEach((b) => b.addEventListener("click", () => {
