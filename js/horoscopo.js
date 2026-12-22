@@ -3,8 +3,11 @@ import { posicoes, julianDay, signo, aspectos, faseLua, norm, casaDe } from "./a
 import { localParaUtc } from "./geo.js";
 import {
   SIGNOS, PLANETAS, DIA_LUA_CASA, AMOR_LUA_CASA, VENUS_CASA, MARTE_CASA, FASES, CORES,
-  TRANSITO_ACAO, NATAL_AREA, NATUREZA_TRANSITO, CASAL_LUA_CASA, CASAL_AREA,
+  TRANSITO_ACAO, NATAL_AREA, NATUREZA_TRANSITO, CASAL_LUA_CASA, CASAL_AREA, FACA_EVITE, AREAS,
 } from "./textos.js";
+
+const CASAS_CURTO = ["identidade", "dinheiro", "comunicação", "família", "romance", "rotina e saúde",
+  "parcerias", "intimidade", "horizontes", "carreira", "amizades", "bastidores"];
 
 /** Número pseudoaleatório estável para uma semente (mesmo dia e signo = mesmo resultado). */
 function semente(str) {
@@ -60,10 +63,29 @@ export function horoscopoSigno(sig, ceu, dataISO) {
   if (ceu.por.venus.retro) avisos.push("Vênus retrógrada: fase de rever relações; ex podem reaparecer. Evite começar compromissos sérios agora.");
   if (ceu.por.marte.retro) avisos.push("Marte retrógrado: energia mais lenta. Retome projetos antigos em vez de começar novos.");
 
+  // Áreas extras (premium): Lua sobre o setor da área + regente da área em relação ao signo.
+  const areas = {};
+  for (const [id, A] of Object.entries(AREAS)) {
+    const sigCasa = (sig + A.casas[0] - 1) % 12;
+    const regente = signo(ceu.por[A.regente].lon).signo;
+    let n = 3 + relacao(lua, sigCasa) * 0.9 + relacao(regente, sig) * 0.6 + (A.casas.includes(casaLua) ? 0.8 : 0) + (rnd() - 0.5) * 0.8;
+    if (id === "profissional" && ceu.por.mercurio.retro) n -= 0.4;
+    const nota = estrelas(n);
+    const tom = nota >= 4 ? "bom" : nota <= 2 ? "dificil" : "neutro";
+    const lista = A[tom];
+    let texto = lista[Math.floor(rnd() * lista.length)];
+    if (A.casas[0] === casaLua) texto += ` A Lua passa hoje pelo seu setor de ${CASAS_CURTO[A.casas[0] - 1]}: o tema fica em evidência.`;
+    areas[id] = { nome: A.nome, icone: A.icone, premium: A.premium, nota, texto };
+  }
+
   return {
+    areas,
     signo: SIGNOS[sig],
     indice: sig,
     geral: DIA_LUA_CASA[casaLua - 1],
+    faca: FACA_EVITE[casaLua - 1].faca,
+    evite: FACA_EVITE[casaLua - 1].evite,
+    casaLua,
     amor: AMOR_LUA_CASA[casaLua - 1],
     fase_amor: VENUS_CASA[casaVenus - 1],
     energia_txt: MARTE_CASA[casaMarte - 1],

@@ -107,6 +107,7 @@ export function mesDoCeu(ano, mes, tz) {
       dia: d,
       semana: new Date(Date.UTC(ano, mes - 1, d)).getUTCDay(),
       fase: Math.floor(norm(e + 22.5) / 45) % 8,
+      angulo: norm(e),
       luaSigno: signo(pos("lua", t).lon).signo,
     });
   }

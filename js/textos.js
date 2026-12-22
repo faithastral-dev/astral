@@ -649,6 +649,132 @@ export const CASAL_AREA = {
   asc: "a imagem que vocês passam juntos",
 };
 
+// Áreas extras do horóscopo diário (premium). casa: setor principal (a partir do signo);
+// regente: planeta que dá o tom da área. tom: bom / neutro / dificil.
+export const AREAS = {
+  profissional: {
+    nome: "Profissional", icone: "maleta", casas: [10, 6], regente: "saturno", premium: true,
+    bom: [
+      "Dia produtivo: suas ideias são ouvidas e o esforço aparece. Bom momento para apresentar um projeto ou pedir algo.",
+      "Você está com foco e autoridade. Assuma a liderança de uma tarefa que está parada.",
+      "Boas conexões no trabalho. Uma conversa com alguém influente pode abrir uma porta.",
+      "Ritmo e clareza em alta. Resolva o que é mais difícil logo cedo.",
+    ],
+    neutro: [
+      "Dia de manter o ritmo, sem grandes viradas. Organize a agenda e avance passo a passo.",
+      "Bom para tarefas de rotina e para revisar detalhes antes de entregar.",
+      "Nada de pressa: planejar hoje evita retrabalho amanhã.",
+      "Clima estável no trabalho. Use o dia para atualizar pendências.",
+    ],
+    dificil: [
+      "Pressão e cobranças podem aparecer. Respire antes de responder e priorize o essencial.",
+      "Possíveis atritos com colegas ou chefia. Seja claro e evite discutir por mensagem.",
+      "Energia dispersa: divida o trabalho em partes pequenas e não aceite prazos irreais.",
+      "Atrasos e imprevistos. Tenha um plano B e não leve para o lado pessoal.",
+    ],
+  },
+  familia: {
+    nome: "Família", icone: "casa", casas: [4], regente: "lua", premium: true,
+    bom: [
+      "Clima acolhedor em casa. Ótimo dia para reunir a família ou ligar para quem está longe.",
+      "Conversas familiares fluem. Bom momento para resolver um assunto antigo com carinho.",
+      "Você se sente em paz no seu canto. Cuidar da casa hoje traz uma sensação boa.",
+      "Gestos simples fortalecem os laços. Um almoço ou um café em família faz diferença.",
+    ],
+    neutro: [
+      "Dia tranquilo em família, sem grandes novidades. Pequenos cuidados mantêm a harmonia.",
+      "Bom para organizar assuntos práticos da casa.",
+      "Cada um no seu ritmo hoje. Respeitar o espaço de todos evita estresse.",
+      "Família presente, mas sem pedir muito de você. Aproveite para descansar.",
+    ],
+    dificil: [
+      "Sensibilidade em alta em casa. Evite assuntos delicados e escolha bem as palavras.",
+      "Alguém da família pode cobrar atenção. Ouça antes de se defender.",
+      "Tensão no ambiente doméstico. Saia para respirar se precisar e volte com calma.",
+      "Velhas mágoas podem vir à tona. Não é dia de ajustar contas.",
+    ],
+  },
+  dinheiro: {
+    nome: "Dinheiro", icone: "sorte", casas: [2, 8], regente: "venus", premium: true,
+    bom: [
+      "Boa energia para as finanças. Uma oportunidade de ganho ou economia pode surgir.",
+      "Dia favorável para negociar, vender ou pedir um reajuste.",
+      "Você enxerga bem onde está gastando demais. Ótimo para planejar o mês.",
+      "Sorte com dinheiro em coisas simples: um desconto, um pagamento que chega.",
+    ],
+    neutro: [
+      "Finanças estáveis. Mantenha o controle e evite novas dívidas.",
+      "Dia neutro para o bolso: bom para revisar contas e assinaturas.",
+      "Nem ganho nem perda à vista. Guarde um pouco, mesmo que seja pouco.",
+      "Compare preços antes de qualquer compra maior.",
+    ],
+    dificil: [
+      "Cuidado com gastos por impulso e com promessas de dinheiro fácil.",
+      "Despesas inesperadas podem aparecer. Tenha uma reserva em mente.",
+      "Evite emprestar dinheiro ou assinar contratos hoje.",
+      "A emoção pode pesar nas compras. Espere um dia antes de decidir.",
+    ],
+  },
+  saude: {
+    nome: "Saúde", icone: "raio", casas: [6, 1], regente: "marte", premium: true,
+    bom: [
+      "Disposição em alta. Ótimo dia para treinar ou começar um hábito saudável.",
+      "Corpo e mente em sintonia. Aproveite para caminhar ao ar livre.",
+      "Boa energia física: use-a, mas respeite seus limites.",
+      "Dia ótimo para cuidar da alimentação e do sono.",
+    ],
+    neutro: [
+      "Energia equilibrada. Mantenha a rotina e beba bastante água.",
+      "Um exercício leve e uma boa noite de sono fazem o dia render.",
+      "Nada de excessos: o corpo pede constância, não intensidade.",
+      "Dia comum para a saúde. Pequenas pausas ajudam a manter o foco.",
+    ],
+    dificil: [
+      "Energia mais baixa ou ansiedade. Desacelere e evite exageros.",
+      "Atenção a tensão no corpo e dores de cabeça. Faça pausas.",
+      "Cansaço acumulado pode cobrar a conta. Priorize o descanso.",
+      "Cuidado com pressa e pequenos acidentes. Vá com calma.",
+    ],
+  },
+  amizades: {
+    nome: "Amizades", icone: "amigos", casas: [11, 3], regente: "mercurio", premium: true,
+    bom: [
+      "Amigos trazem alegria e boas notícias. Ótimo dia para marcar um encontro.",
+      "Você está sociável e magnético. Novas amizades podem surgir.",
+      "Um amigo pode te ajudar com algo importante. Aceite o apoio.",
+      "Conversas animadas e boas ideias em grupo.",
+    ],
+    neutro: [
+      "Vida social tranquila. Uma mensagem para um amigo mantém o laço vivo.",
+      "Bom para conversas leves, sem grandes programas.",
+      "Dia de qualidade, não de quantidade: poucos e bons por perto.",
+      "Amizades estáveis. Aproveite para retribuir um favor.",
+    ],
+    dificil: [
+      "Possíveis mal-entendidos com amigos. Evite indiretas e fale com clareza.",
+      "Cuidado com fofoca e com expectativas altas em grupo.",
+      "Você pode se sentir deslocado. Tudo bem ficar mais na sua hoje.",
+      "Um amigo pode pedir mais do que você pode dar. Saiba dizer não.",
+    ],
+  },
+};
+
+// Faça / Evite do dia, pela casa da Lua a partir do seu signo.
+export const FACA_EVITE = [
+  { faca: ["Tomar a iniciativa", "Cuidar da aparência", "Começar algo novo"], evite: ["Agir por impulso", "Brigar por orgulho", "Ignorar o cansaço"] },
+  { faca: ["Organizar as finanças", "Um prazer simples", "Valorizar o que é seu"], evite: ["Compras por impulso", "Emprestar dinheiro", "Se comparar"] },
+  { faca: ["Mandar aquela mensagem", "Ler ou estudar", "Resolver pendências"], evite: ["Fofoca", "Responder no calor", "Prometer demais"] },
+  { faca: ["Ficar em casa", "Ligar para a família", "Arrumar seu canto"], evite: ["Remoer o passado", "Discussões em casa", "Excesso de compromissos"] },
+  { faca: ["Flertar", "Um encontro especial", "Criar algo"], evite: ["Ciúme bobo", "Levar tudo a sério", "Esconder o que sente"] },
+  { faca: ["Cuidar do corpo", "Organizar a rotina", "Ajudar alguém"], evite: ["Perfeccionismo", "Pular refeições", "Se sobrecarregar"] },
+  { faca: ["Conversar a dois", "Fazer acordos", "Ouvir com atenção"], evite: ["Querer ter razão", "Decidir sozinho", "Comparar a relação"] },
+  { faca: ["Conversas profundas", "Confiar na intuição", "Encerrar ciclos"], evite: ["Controlar o outro", "Desconfiança", "Guardar mágoa"] },
+  { faca: ["Planejar uma viagem", "Aprender algo novo", "Pensar grande"], evite: ["Rotina engessada", "Julgar os outros", "Exagerar"] },
+  { faca: ["Focar nas metas", "Mostrar seu trabalho", "Agir com responsabilidade"], evite: ["Procrastinar", "Misturar trabalho e afeto", "Rigidez"] },
+  { faca: ["Ver os amigos", "Trocar ideias", "Sonhar com o futuro"], evite: ["Isolamento", "Dizer sim para tudo", "Dispersão"] },
+  { faca: ["Descansar", "Meditar ou escrever", "Dormir cedo"], evite: ["Decisões importantes", "Exposição demais", "Se cobrar"] },
+];
+
 export const NATUREZA_TRANSITO = {
   harmonia: "de forma favorável. Aproveite: as coisas fluem com menos esforço.",
   tensao: "com atrito. Pode haver pressão, mas é um bom momento para ajustar o que não funciona.",
