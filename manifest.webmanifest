@@ -1,14 +1,14 @@
 {
-  "name": "Astral: horóscopo, mapa e amor",
+  "name": "Astral: alma gêmea, mapa e horóscopo",
   "short_name": "Astral",
-  "description": "Horóscopo do dia, mapa astral e compatibilidade amorosa com o céu real.",
+  "description": "O retrato da sua alma gêmea pelo seu mapa, os melhores dias para o amor e o horóscopo do dia.",
   "lang": "pt-BR",
   "start_url": "./#hoje",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0a22",
-  "theme_color": "#120d2b",
+  "background_color": "#14071c",
+  "theme_color": "#1a0920",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

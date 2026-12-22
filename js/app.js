@@ -4,9 +4,12 @@ import { buscarCidades, localParaUtc, fusoLocal } from "./geo.js";
 import { ceuDoDia, horoscopoSigno, transitosPessoais, luaNaCasaNatal, horoscopoCasal } from "./horoscopo.js";
 import { sinastria, compatSignos, mapaComposto } from "./sinastria.js";
 import { mesDoCeu } from "./calendario.js";
-import { previsaoPeriodo, melhoresDiasAmor, notaAmor, vocDoDia, relatorioAmor, guiaDoAno, proximoAniversario, TAGS_AMOR } from "./previsoes.js";
+import { previsaoPeriodo, melhoresDiasAmor, notaAmor, vocDoDia, relatorioAmor, guiaDoAno, proximoAniversario, casaPara, TAGS_AMOR } from "./previsoes.js";
 import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "./narrativa.js";
 import { rodaSVG } from "./roda.js";
+import { retratoSVG } from "./retrato.js";
+import { almaGemea, BUSCAS } from "./alma.js";
+import { ALMA_HOJE } from "./textos-alma.js";
 import {
   SIGNOS, PLANETAS, CASAS, LUA_SIGNOS, VENUS_SIGNOS, MARTE_SIGNOS, ASC_SIGNOS, ELEMENTOS, MODOS, COMPOSTO_SOL,
 } from "./textos.js";
@@ -92,16 +95,22 @@ const continuacao = (html, chamada) => premiumAtivo() ? html : `<section class="
 })();
 
 // ---------- rotas ----------
-const rotas = { hoje: telaHoje, mapa: telaMapa, casal: telaCasal, ceu: telaCeu, perfis: telaPerfis, amor: telaAmor, relatorio: telaRelatorio, ano: telaAno };
+const rotas = { hoje: telaHoje, alma: telaAlma, mapa: telaMapa, casal: telaCasal, ceu: telaCeu, perfis: telaPerfis, amor: telaAmor, relatorio: telaRelatorio, ano: telaAno };
 const ABA_DE = { amor: "hoje", relatorio: "mapa", ano: "mapa" };
 function rotear() {
   const [aba, ...resto] = location.hash.replace(/^#/, "").split("/");
   const nome = rotas[aba] ? aba : "hoje";
   const abaAtiva = ABA_DE[nome] || nome;
   document.querySelectorAll(".abas a").forEach((a) => a.classList.toggle("ativa", a.dataset.aba === abaAtiva));
+  perfilNoTopo();
   $app.innerHTML = "";
   rotas[nome](resto);
   window.scrollTo(0, 0);
+}
+/** Os perfis saíram da barra de baixo e ficam no canto de cima. */
+function perfilNoTopo() {
+  const p = principal();
+  document.getElementById("perfil-topo").innerHTML = p ? avatar(p.nome, 34) : icone("pessoa");
 }
 history.scrollRestoration = "manual"; // cada tela abre no topo
 window.addEventListener("hashchange", rotear);
@@ -323,7 +332,7 @@ function telaHoje() {
   const ola = `
     <section class="ola">
       <span class="sobrancelha">${cap(dataLonga(diaVisto))}</span>
-      <h1>${p ? `${saudacao()}, ${esc(primeiroNome(p.nome))}` : "Seu céu de hoje"}</h1>
+      <h1>${p ? `${saudacao()}, ${esc(primeiroNome(p.nome))}` : "Tem alguém no seu céu"}</h1>
     </section>`;
   const heroi = `
     <section class="cartao heroi-lua">
@@ -345,7 +354,7 @@ function telaHoje() {
       ${SIGNOS.map((s, i) => `<button class="${sel === i ? "ativo" : ""}" data-signo="${i}" aria-label="${s.nome} (${s.datas})">${medalhao(i, 56)}<span>${s.nome}</span></button>`).join("")}
     </section>
     ${sig !== null ? `<div class="alternador tres" role="tablist">${[["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(([k, n]) => `<button data-periodo="${k}" class="${periodo === k ? "ativo" : ""}">${n}</button>`).join("")}</div>` : ""}`;
-  let h = sig === null ? ola + trilho + conviteMapa(null) + heroi : ola + heroi + trilho;
+  let h = ola + blocoAlma(p) + (sig === null ? trilho + conviteMapa(null) + heroi : heroi + trilho);
 
   const mapaEu = sel === "eu" && p ? mapaDe(p) : null;
   if (sig !== null && periodo !== "dia") {
@@ -463,8 +472,134 @@ function telaHoje() {
   if (ativo && !ativo.classList.contains("eu")) ativo.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
+// ---------- alma gêmea ----------
+// Retrato que falta terminar: aparece para quem ainda não fez o seu.
+const ESBOCO = { sexo: "m", rosto: "suave", olhos: "grande", cor: "castanho", sobrancelha: 0.3, nariz: 0.3, semente: 77, iris: "#5a3626" };
+/** Dois pontos de luz ligados por um fio: a busca. */
+const fio = `<svg class="fio" viewBox="0 0 320 44" aria-hidden="true"><path pathLength="1" d="M18 26C70 4 104 44 160 24S252 2 302 20"/><g><path d="M18 17l2.2 6.8L27 26l-6.8 2.2L18 35l-2.2-6.8L9 26l6.8-2.2z"/><path d="M302 9l2.6 8.4L313 20l-8.4 2.6L302 31l-2.6-8.4L291 20l8.4-2.6z"/></g></svg>`;
+const contextoDe = (p) => ({ sig: signoSolar(p), mapa: mapaDe(p) });
+const sinalDeHoje = (p) => ALMA_HOJE[casaPara(ceuDoDia(hojeISO(), TZ).por.lua.lon, contextoDe(p)) - 1];
+
+/** Cartão da alma gêmea na tela Hoje: convite ou, para quem já tem o retrato, o sinal do dia. */
+function blocoAlma(p) {
+  if (!p?.busca) return `<a class="cartao alma-convite" href="#alma">
+    <div class="moldura">${retratoSVG(ESBOCO, { esboco: true, id: "conv" })}</div>
+    <div class="alma-texto"><span class="sobrancelha">Sua alma gêmea</span>
+      <h2>Que rosto tem quem você procura?</h2>
+      <p>O seu mapa guarda pistas. A gente desenha.</p>
+      <span class="btn rosa">${icone("lapis")} ${p ? "Terminar o retrato" : "Ver o desenho"}</span></div></a>`;
+  const a = almaGemea(mapaDe(p), p.busca);
+  return `<a class="cartao alma-convite feito" href="#alma/${p.id}">
+    <div class="moldura">${retratoSVG(a.tracos, { id: "conv" })}</div>
+    <div class="alma-texto"><span class="sobrancelha">O sinal de hoje na sua busca</span>
+      <p>${sinalDeHoje(p)}</p><span class="link-seta">Ver o retrato ${icone("seta")}</span></div></a>`;
+}
+
+let redesenhar = false;
+function telaAlma([id, acao]) {
+  const p = perfil(id) || principal();
+  if (!p) {
+    render(`<section class="alma-abre">
+        <span class="sobrancelha">Sua alma gêmea</span><h1>Que rosto tem quem você procura?</h1>${fio}
+        <div class="moldura grande">${retratoSVG(ESBOCO, { esboco: true, id: "alma" })}<span class="falta">falta a sua parte</span></div>
+        <p>Vênus mostra o olhar que te prende. A casa 7, quem completa você. Com o seu nascimento, o desenho se termina sozinho, traço por traço.</p>
+      </section><div id="f"></div>
+      <p class="nota-alma">Grátis e sem cadastro. Seus dados ficam só neste aparelho.</p>`);
+    formPessoa($app.querySelector("#f"), { titulo: "Quando você nasceu?", botao: "Continuar", aoSalvar: (n) => { location.hash = `#alma/${n.id}`; } });
+    return;
+  }
+  if (!p.busca || acao === "mudar") {
+    render(`<section class="alma-abre">
+        <span class="sobrancelha">${esc(primeiroNome(p.nome))}, só mais uma coisa</span><h1>Quem você quer encontrar?</h1>${fio}
+        <div class="moldura grande">${retratoSVG(ESBOCO, { esboco: true, id: "alma" })}</div>
+      </section>
+      <div class="buscas">${Object.entries(BUSCAS).map(([k, n]) => `<button data-busca="${k}" class="${p.busca === k ? "ativo" : ""}">${n}</button>`).join("")}</div>`);
+    $app.querySelectorAll("[data-busca]").forEach((b) => b.addEventListener("click", () => {
+      p.busca = b.dataset.busca; salvar();
+      redesenhar = true;
+      if (acao === "mudar") location.replace(`#alma/${p.id}`); else { rotear(); }
+    }));
+    return;
+  }
+
+  const mapa = mapaDe(p), ctx = contextoDe(p);
+  const a = almaGemea(mapa, p.busca);
+  const S = SIGNOS[a.signo];
+  const animado = redesenhar; redesenhar = false;
+  const dias = melhoresDiasAmor(ctx, hojeISO(), 30, TZ);
+  const tres = [...dias.melhores].sort((x, y) => y.score - x.score).slice(0, 3).sort((x, y) => x.iso.localeCompare(y.iso));
+  const arco = arcoAmor(ctx, hojeISO(), TZ);
+  const padrao = relatorioAmor(mapa).padrao.split(". ")[0];
+  render(`
+    <section class="alma-abre ${animado ? "desenhando" : ""}">
+      <span class="sobrancelha">A alma gêmea de ${esc(primeiroNome(p.nome))}</span>
+      <div class="moldura grande">${retratoSVG(a.tracos, { animado, id: "alma" })}</div>
+      <div class="alma-revela">${fio}<h1>${a.titulo}</h1><p>${a.presenca}</p>
+        <div class="acoes centro-acoes"><button class="btn rosa" id="compartilhar">${icone("compartilhar")} Compartilhar</button>
+          <button class="btn sec" id="rever">${icone("lapis")} Ver de novo</button></div></div>
+    </section>
+    <section class="cartao amor">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><div><span class="sobrancelha" style="margin-bottom:4px">Hoje na sua busca</span><h2>O sinal do dia</h2></div>${pontos(notaAmor(ctx, hojeISO(), TZ))}</div>
+      <p>${sinalDeHoje(p)}</p>
+    </section>
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("calendario")}</span><h2>Quando o céu ajuda</h2></div>
+      <p class="suave">Os três dias mais fortes para encontros nos próximos 30, pelo seu mapa.</p>
+      <div class="tres-dias">${tres.map((d) => `<div><b>${Number(d.iso.slice(8))}</b><span>${diaCurtoTxt(d.iso).split(" de ")[1]}</span><small>${diaCurtoTxt(d.iso).split(",")[0]}</small></div>`).join("")}</div>
+      <p class="continua"><span>${arco.titulo}</span>É o capítulo do amor que você vive até ${dataMesTxt(arco.fim)}. Depois começa “${arco.proximo}”.</p>
+      <a class="btn sec bloco" href="#amor">Ver todos os dias</a>
+    </section>
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("mapa")}</span><div><span class="sobrancelha" style="margin-bottom:4px">Vênus na casa ${a.casaOnde}</span><h2>Onde vocês podem se cruzar</h2></div></div>
+      <p>${a.onde}</p>
+    </section>
+    <section class="cartao amor">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><h2>Como reconhecer</h2></div>
+      <ul class="lista-itens fusao-itens">${a.sinais.map((x) => `<li class="fusao"><span>${x}</span></li>`).join("")}</ul>
+    </section>
+    <section class="cartao">
+      <div class="cartao-cab">${medalhao(a.signo, 38)}<h2>Cada traço tem um motivo</h2></div>
+      <ul class="motivos">${a.motivos.map((m) => `<li>${icone(m.ic)}<div><b>${m.parte}</b><small>${m.fonte}</small><p>${m.texto}</p></div></li>`).join("")}</ul>
+      ${a.comHora ? "" : `<p class="apagado">Com a hora de nascimento, a casa 7 fica exata e o retrato pode mudar. <a href="#perfis">Completar</a></p>`}
+    </section>
+    <a class="cartao atalho amor" href="#relatorio/${p.id}"><span class="icone-redondo">${icone("coracao")}</span><div><b>O que pode atrasar esse encontro</b><small>${padrao}. Veja o padrão que se repete no seu amor.</small></div>${icone("seta")}</a>
+    <a class="cartao atalho" href="#casal"><span class="icone-redondo">${icone("amigos")}</span><div><b>Será que já é alguém que você conhece?</b><small>Compare o seu mapa com o dessa pessoa</small></div>${icone("seta")}</a>
+    <p class="nota-alma">Retrato simbólico, feito a partir do seu mapa. É um convite para imaginar, não a previsão de um rosto real.<br><a href="#alma/${p.id}/mudar">Mudar quem eu procuro</a></p>`);
+  $app.querySelector("#rever").addEventListener("click", () => { redesenhar = true; rotear(); });
+  $app.querySelector("#compartilhar").addEventListener("click", (ev) => compartilhar(ev.currentTarget, {
+    gerar: () => cardAlma(a, S), arquivo: "astral-alma-gemea.png", texto: `Desenharam a minha alma gêmea pelo meu mapa: ${a.titulo.toLowerCase()}. Faça a sua:`,
+  }));
+}
+
+/** Card do retrato para compartilhar (1080 x 1350). */
+async function cardAlma(a, S) {
+  const W = 1080, H = 1350, cv = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const ctx = cv.getContext("2d");
+  try { await document.fonts.ready; } catch { /* segue com as fontes do sistema */ }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#4a1638"); g.addColorStop(1, "#14071c");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(retratoSVG(a.tracos, { id: "card" }).replace("<svg ", '<svg width="984" height="1230" '));
+  await img.decode();
+  const w = 720, h = 900, x = (W - w) / 2, y = 130;
+  ctx.shadowColor = "#0009"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  ctx.fillStyle = "#fbf3e8"; ctx.fillRect(x - 18, y - 18, w + 36, h + 36);
+  ctx.shadowColor = "transparent";
+  ctx.drawImage(img, x, y, w, h);
+  const serif = '"Cormorant Garamond", "Palatino Linotype", Georgia, serif', sans = 'Manrope, system-ui, "Segoe UI", Roboto, sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f2c66d"; ctx.font = `600 44px ${serif}`; ctx.fillText("✦ Astral", W / 2, 78);
+  ctx.fillStyle = "#fff3f6"; ctx.font = `600 66px ${serif}`;
+  const l = quebrarLinhas(ctx, a.titulo, W - 160).slice(0, 2);
+  l.forEach((t, i) => ctx.fillText(t, W / 2, 1136 + i * 68));
+  ctx.fillStyle = "#d9b3c6"; ctx.font = `600 28px ${sans}`;
+  ctx.fillText(`Minha alma gêmea, pelo meu mapa · casa 7 ${a.comHora ? "" : "solar "}em ${S.nome}`, W / 2, H - 58);
+  return new Promise((ok) => cv.toBlob(ok, "image/png"));
+}
+
 // ---------- formulário de pessoa ----------
-function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar = null, editar = null }) {
+function formPessoa(alvo, { titulo = "Dados de nascimento", botao = "Calcular e salvar", aoSalvar, cancelar = null, editar = null }) {
   alvo.innerHTML = `
     <form class="cartao form-pessoa" autocomplete="off">
       <div class="cartao-cab"><span class="icone-redondo">${icone("pessoa")}</span><h2>${titulo}</h2></div>
@@ -480,7 +615,7 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
       <ul class="sugestoes" role="listbox"></ul>
       <p class="erro" hidden></p>
       <div class="acoes">
-        <button type="submit" class="btn">${icone("brilho")} Calcular e salvar</button>
+        <button type="submit" class="btn">${icone("brilho")} ${botao}</button>
         ${cancelar ? `<button type="button" class="btn sec" data-cancelar>Cancelar</button>` : ""}
       </div>
     </form>`;
@@ -520,6 +655,7 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
     if (!escolhida) { erro.textContent = "Escolha a cidade na lista de sugestões."; erro.hidden = false; return; }
     if (!f.semhora.checked && !f.hora.value) { erro.textContent = "Informe a hora ou marque “Não sei a hora”."; erro.hidden = false; return; }
     const p = {
+      ...(editar?.busca ? { busca: editar.busca } : {}),
       id: editar?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       nome: f.nome.value.trim(),
       data: f.data.value,
@@ -529,6 +665,7 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
     if (editar) estado.perfis = estado.perfis.map((x) => (x.id === p.id ? p : x)); else estado.perfis.push(p);
     if (!estado.principal) { estado.principal = p.id; estado.signo = "eu"; }
     salvar();
+    perfilNoTopo();
     aoSalvar(p);
   });
 }
@@ -852,10 +989,10 @@ async function compartilhar(botao, dados) {
   const rotulo = botao.innerHTML;
   botao.disabled = true; botao.textContent = "Gerando imagem…";
   try {
-    const blob = await cardImagem(dados);
-    const arquivo = new File([blob], "astral-compatibilidade.png", { type: "image/png" });
+    const blob = await (dados.gerar ? dados.gerar() : cardImagem(dados));
+    const arquivo = new File([blob], dados.arquivo || "astral-compatibilidade.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], title: "Astral", text: `${dados.titulo}: ${dados.nota}% de compatibilidade. Faça o seu: ${location.origin}${location.pathname}` });
+      await navigator.share({ files: [arquivo], title: "Astral", text: `${dados.texto || `${dados.titulo}: ${dados.nota}% de compatibilidade. Faça o seu:`} ${location.origin}${location.pathname}` });
     } else {
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: arquivo.name });
@@ -1060,7 +1197,7 @@ function telaPerfis() {
       <p class="suave">${estado.premium ? "Ativo neste aparelho." : premiumAtivo() ? "Prévia grátis liberada hoje." : "Leituras diárias de carreira, dinheiro e saúde."}</p>
       ${premiumAtivo() ? "" : `<button class="btn sec" data-premium>Conhecer</button>`}
     </section>` : ""}`);
-  $app.querySelectorAll("[data-principal]").forEach((b) => b.addEventListener("click", () => { estado.principal = b.dataset.principal; estado.signo = "eu"; salvar(); telaPerfis(); }));
+  $app.querySelectorAll("[data-principal]").forEach((b) => b.addEventListener("click", () => { estado.principal = b.dataset.principal; estado.signo = "eu"; salvar(); perfilNoTopo(); telaPerfis(); }));
   $app.querySelectorAll("[data-editar]").forEach((b) => b.addEventListener("click", () => {
     const f = $app.querySelector("#f");
     formPessoa(f, { titulo: "Editar perfil", editar: perfil(b.dataset.editar), aoSalvar: telaPerfis, cancelar: () => (f.innerHTML = "") });
@@ -1072,7 +1209,7 @@ function telaPerfis() {
     estado.perfis = estado.perfis.filter((x) => x.id !== p.id);
     if (estado.casal?.includes(p.id)) estado.casal = null;
     if (estado.principal === p.id) { estado.principal = estado.perfis[0]?.id ?? null; if (estado.signo === "eu" && !estado.principal) estado.signo = null; }
-    salvar(); telaPerfis();
+    salvar(); perfilNoTopo(); telaPerfis();
   }));
 }
 

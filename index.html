@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Astral: horóscopo, mapa e amor</title>
-  <meta name="description" content="Horóscopo do dia, mapa astral completo e compatibilidade amorosa calculados com o céu real.">
-  <meta name="theme-color" content="#0b0724">
+  <title>Astral: alma gêmea, mapa e horóscopo</title>
+  <meta name="description" content="O retrato da sua alma gêmea desenhado a partir do seu mapa astral, os melhores dias para o amor e o horóscopo do dia.">
+  <meta name="theme-color" content="#1a0920">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -22,7 +22,7 @@
 
   <header class="topo">
     <a class="marca" href="#hoje"><span class="marca-icone">✦</span>Astral</a>
-    <div class="topo-acoes"><button id="instalar" class="btn-instalar" hidden>Instalar app</button></div>
+    <div class="topo-acoes"><button id="instalar" class="btn-instalar" hidden>Instalar app</button><a id="perfil-topo" class="perfil-topo" href="#perfis" aria-label="Perfis"></a></div>
   </header>
 
   <main id="app" tabindex="-1"></main>
@@ -32,7 +32,7 @@
     <a href="#mapa" data-aba="mapa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21"/></svg>Mapa</a>
     <a href="#casal" data-aba="casal"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-9.2-9.4C1.6 7.2 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.2 4.4 6.6C19.5 15.4 12 20 12 20z"/></svg>Casal</a>
     <a href="#ceu" data-aba="ceu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Céu</a>
-    <a href="#perfis" data-aba="perfis"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>Perfis</a>
+    <a href="#alma" data-aba="alma" class="aba-alma"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 18.6S3 14.8 1.8 10.9C.9 8 2.7 5.5 5.4 5.5c1.6 0 2.9.9 3.8 2.2.9-1.3 2.2-2.2 3.8-2.2 2.7 0 4.5 2.5 3.6 5.4-1.2 3.9-7.4 7.7-7.4 7.7z"/><path d="M18.5 6.6c2.6-.3 4.3 2 3.6 4.6-.9 3.2-5.6 6.4-7.4 7.4"/></svg>Alma gêmea</a>
   </nav>
 
   <script type="module" src="js/app.js"></script>
