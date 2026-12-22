@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do app para funcionar offline.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO para os aparelhos atualizarem.
-const VERSAO = "astral-v7";
+const VERSAO = "astral-v8";
 const FONTES = "astral-fontes";
 const ARQUIVOS = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",

@@ -191,12 +191,12 @@ main > *:nth-child(6) { animation-delay: 0.2s; } main > *:nth-child(n+7) { anima
 }
 .cadeado .ic { width: 14px; height: 14px; }
 
-.planetas-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.planetas-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .planeta-tile { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--borda); }
 .planeta-tile .gl { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); color: var(--ouro); font-size: 1.1rem; flex: none; }
 .planeta-tile div { line-height: 1.25; min-width: 0; }
 .planeta-tile b { display: block; font-size: 0.86rem; }
-.planeta-tile small { color: var(--suave); font-size: 0.76rem; white-space: nowrap; }
+.planeta-tile small { color: var(--suave); font-size: 0.76rem; }
 .planeta-tile .retro { color: var(--vermelho); font-weight: 700; }
 
 .lista-itens { list-style: none; padding: 0; margin: 4px 0 0; }

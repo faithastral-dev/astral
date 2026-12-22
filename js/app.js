@@ -361,6 +361,7 @@ function telaHoje() {
     const premium = premiumAtivo();
     h += `
       ${blocoCapitulo(capitulo)}
+      ${p ? "" : conviteMapa(sig)}
       <section class="cartao seu-dia">
         ${anel(geral, { tamanho: 92, rotulo: "seu dia" })}
         <div class="titulo-signo">${medalhao(sig, 34)}<div><h2>${hs.signo.nome}</h2><span class="apagado">${mapaEu?.casas ? "pelas casas do seu mapa" : hs.signo.datas}</span></div></div>
@@ -370,7 +371,6 @@ function telaHoje() {
           <div class="metrica">${icone("raio")}Energia${pontos(hs.notas.energia)}</div>
         </div>
       </section>
-      ${p ? "" : conviteMapa(sig)}
       ${blocoArco(arcoAmor(ctx, diaVisto, TZ), capitulo.amor)}
       ${hs.avisos.map((a) => `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">${a}</p></section>`).join("")}
       ${vocDoDia(diaVisto, TZ).map((v) => `<section class="cartao aviso">${icone("lua")}<p style="margin:0"><b>Lua fora de curso ${faixaHoras(v)}.</b> Bom para descansar, rever e curtir; evite começar coisas importantes ou tomar decisões nesse intervalo.</p></section>`).join("")}
