@@ -1,5 +1,7 @@
 # Astral: horóscopo, mapa astral e compatibilidade amorosa
 
+**No ar:** https://faithastral-dev.github.io/astral/
+
 App web instalável (PWA), sem dependências e sem servidor próprio. Funciona no celular e no PC. No celular, abra o endereço e toque em "Adicionar à tela inicial".
 
 ## O que faz
@@ -42,4 +44,9 @@ python tools/gerar-icones.py
 
 ## Publicar
 
-Basta servir a pasta em qualquer hospedagem estática com HTTPS (GitHub Pages, Netlify, Cloudflare Pages). O HTTPS é necessário para o app ser instalável no celular.
+O app está no GitHub Pages (repositório `faithastral-dev/astral`, branch `main`, pasta raiz). Para atualizar:
+
+1. Aumente `VERSAO` em `sw.js`.
+2. Faça o commit e o `git push`.
+
+O Pages republica em cerca de 1 minuto.
