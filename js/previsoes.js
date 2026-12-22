@@ -291,6 +291,13 @@ export function anoAstral(data, hojeISO) {
   return hm > bm || (hm === bm && hd >= bd) ? hy : hy - 1;
 }
 
+/** Dia em que começa o próximo ciclo pessoal. Quem nasceu em 29/02 usa 1/3 nos anos comuns. */
+export function proximoAniversario(data, hojeISO) {
+  const [, bm, bd] = data.split("-").map(Number);
+  const d = new Date(Date.UTC(anoAstral(data, hojeISO) + 1, bm - 1, bd));
+  return d.toISOString().slice(0, 10);
+}
+
 /** Instante em que o Sol volta à posição natal no ano dado, e o mapa desse momento. */
 export function revolucaoSolar(mapa, ano, mes, dia, local) {
   const sol0 = mapa.planetas.find((p) => p.id === "sol").lon;

@@ -5,7 +5,7 @@ import { mapaNatal, signo, sep } from "../js/astro.js";
 import { ceuDoDia, horoscopoSigno, transitosPessoais, horoscopoCasal } from "../js/horoscopo.js";
 import { sinastria, compatSignos, mapaComposto } from "../js/sinastria.js";
 import { mesDoCeu, eclipses, luaForaDeCurso } from "../js/calendario.js";
-import { previsaoPeriodo, melhoresDiasAmor, relatorioAmor, guiaDoAno, revolucaoSolar } from "../js/previsoes.js";
+import { previsaoPeriodo, melhoresDiasAmor, relatorioAmor, guiaDoAno, revolucaoSolar, proximoAniversario } from "../js/previsoes.js";
 import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "../js/narrativa.js";
 import { SIGNOS, PARES } from "../js/textos.js";
 
@@ -149,6 +149,13 @@ for (const ctx of leitores) {
   for (const n of [7, 30]) { const a = atosPeriodo(ctx, "2026-12-21", n, TZ); if (!limpo(a) || !a.comeco || !a.depois) ok(false, "atos do período"); }
 }
 ok(true, "arco do amor, ganchos e atos em 14 leituras");
+const pa = (d, h) => proximoAniversario(d, h);
+ok(pa("1992-03-08", "2026-12-21") === "2027-03-08" && pa("1992-12-21", "2026-12-21") === "2027-12-21" && pa("1992-12-22", "2026-12-21") === "2026-12-22" && pa("1992-02-29", "2026-12-21") === "2027-03-01" && pa("1992-02-29", "2027-12-21") === "2028-02-29", "próximo aniversário, inclusive 29/02");
+{
+  const per = { data: "1992-03-08", local: { lat: -22.91, lon: -43.17 } };
+  const px = guiaDoAno(per, m1, "2027-03-08", TZ), nx = nomeDoAno(per, m1, "2027-03-08");
+  ok(limpo(px) && px.meses.length === 12 && px.titulo === nx.titulo && nx.mes === 1 && Math.abs(px.inicio - g.fim) < 1000, `próximo ano começa onde o atual termina: ${px.titulo}`);
+}
 const anoN = nomeDoAno({ data: "1992-03-08", local: { lat: -22.91, lon: -43.17 } }, m1, "2026-12-21");
 ok(anoN.mes === 10 && anoN.titulo === g.titulo, `nome do ano bate com o guia: ${anoN.titulo}, mês ${anoN.mes}`);
 // Ascendentes quase opostos: as 12 casas do composto precisam somar 360 graus, em ordem.

@@ -443,3 +443,14 @@ details.mes summary small { display: block; color: var(--suave); font: 600 0.78r
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- CONVITES DA TELA INICIAL ---------- */
+.convite { background: radial-gradient(120% 90% at 85% 0%, rgba(242, 198, 109, 0.24), transparent 60%), linear-gradient(160deg, rgba(139, 92, 255, 0.26), rgba(255, 111, 163, 0.1) 70%, rgba(255, 255, 255, 0.03)); border-color: rgba(242, 198, 109, 0.45); }
+.convite .sobrancelha { color: var(--ouro); }
+.convite > h2 { font-size: 1.8rem; line-height: 1.1; margin: 2px 0 8px; }
+.convite > p { margin: 0; color: var(--suave); }
+.convite .trio { margin: 14px 0 0; gap: 8px; }
+.convite .trio > div { padding: 12px 4px 10px; border-radius: 16px; }
+.convite .trio span:not(.medalhao) { font-size: 0.62rem; letter-spacing: 0.08em; }
+.convite .trio b { font-size: 1.02rem; line-height: 1.1; }
+.convite > small { display: block; text-align: center; margin-top: 10px; color: var(--suave); font-size: 0.8rem; }

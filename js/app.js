@@ -4,7 +4,7 @@ import { buscarCidades, localParaUtc, fusoLocal } from "./geo.js";
 import { ceuDoDia, horoscopoSigno, transitosPessoais, luaNaCasaNatal, horoscopoCasal } from "./horoscopo.js";
 import { sinastria, compatSignos, mapaComposto } from "./sinastria.js";
 import { mesDoCeu } from "./calendario.js";
-import { previsaoPeriodo, melhoresDiasAmor, notaAmor, vocDoDia, relatorioAmor, guiaDoAno, TAGS_AMOR } from "./previsoes.js";
+import { previsaoPeriodo, melhoresDiasAmor, notaAmor, vocDoDia, relatorioAmor, guiaDoAno, proximoAniversario, TAGS_AMOR } from "./previsoes.js";
 import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "./narrativa.js";
 import { rodaSVG } from "./roda.js";
 import {
@@ -103,6 +103,7 @@ function rotear() {
   rotas[nome](resto);
   window.scrollTo(0, 0);
 }
+history.scrollRestoration = "manual"; // cada tela abre no topo
 window.addEventListener("hashchange", rotear);
 function render(html) { $app.innerHTML = html; animar($app); }
 $app.addEventListener("click", (e) => { if (e.target.closest("[data-premium]")) abrirPremium(); });
@@ -200,15 +201,63 @@ function blocoArco(arco, textoDia) {
 /** Ganchos: o que vem depois na história, com data. */
 function blocoASeguir(s, p, mapa, casaJaDita) {
   const v = s.virada;
-  const ano = p && mapa ? nomeDoAno(p, mapa, hojeISO()) : null;
+  const atual = p && mapa && faltaProximoAno(p) <= PERTO_DO_ANO ? nomeDoAno(p, mapa, hojeISO()) : null; // longe do aniversário, o cartão do ano já mostra o atual
+  const padrao = p && mapa ? relatorioAmor(mapa).padrao.split(". ")[0] : null;
   const linha = (href, ic, sobre, titulo, texto) => `<a class="episodio" href="${href}"><span class="icone-redondo">${ic}</span><div><small>${sobre}</small><b>${titulo}</b><p>${texto}</p></div>${icone("seta")}</a>`;
   return `<section class="cartao">
     <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>A seguir na sua história</h2></div>
     ${linha("#amor", icone("coracao"), `${emDias(s.amor.faltam)} · ${diaCurtoTxt(s.amor.iso)}`, "O seu melhor dia para o amor", `${s.amor.positivos[0] || "O céu fica a seu favor"}. Veja os outros dias fortes do mês.`)}
     ${v ? linha("#ceu", icEventoCeu(v), `${emDias(v.faltam)} · ${diaCurtoTxt(isoDoInstante(v.t))}`, v.titulo, v.casa === casaJaDita ? v.texto : v.pergunta) : ""}
-    ${ano ? linha(`#ano/${p.id}`, icone("estrela"), `Mês ${ano.mes} de 12`, ano.titulo || "O seu ano astral", ano.mes >= 10 ? "O ciclo está chegando ao desfecho. Veja o que ele ainda reserva." : "Veja o que cada mês reserva até o próximo aniversário.")
-      : linha("#mapa/novo", icone("mapa"), "Falta uma peça", "Esta história fica bem mais sua com o seu mapa", "Com data, hora e cidade, as datas e as viradas passam a ser as do seu céu.")}
+    ${padrao ? linha(`#relatorio/${p.id}`, icone("coracao"), "Relatório do Amor", "O padrão que se repete no seu amor", `${padrao}. Veja aonde isso leva.`)
+      : principal() ? "" : linha("#mapa/novo/relatorio", icone("coracao"), "Relatório do Amor", "O padrão que se repete no seu amor", "O que atrai você nem sempre é o que te faz bem. O seu mapa mostra por quê.")}
+    ${atual ? linha(`#ano/${p.id}`, icone("estrela"), `Mês ${atual.mes} de 12`, atual.titulo || "O seu ano astral", "O ciclo está chegando ao desfecho. Veja o que ele ainda reserva.") : ""}
   </section>`;
+}
+
+// ---------- convites da tela inicial ----------
+const PERTO_DO_ANO = 120; // dias antes do aniversário em que o convite passa a ser para o próximo ano
+const faltaProximoAno = (p) => Math.round((Date.parse(proximoAniversario(p.data, hojeISO())) - Date.parse(hojeISO())) / 86400000);
+const incognita = (tam) => `<span class="medalhao" style="--el:#7d76a3;width:${tam}px;height:${tam}px;font-size:${Math.round(tam * 0.42)}px">?</span>`;
+
+/** Para quem ainda não tem mapa: o signo é uma das três peças; faltam a Lua e o ascendente. */
+function conviteMapa(sig) {
+  const S = sig === null ? null : SIGNOS[sig];
+  return `<section class="cartao convite">
+    <span class="sobrancelha">Seu mapa astral</span>
+    <h2>${S ? `${S.nome} é só o começo` : "Seu signo é só o começo"}</h2>
+    <p>O céu do seu nascimento mostra o que o signo sozinho não conta: como você sente, como te veem e como você ama.</p>
+    <div class="trio">
+      <div>${S ? medalhao(sig, 44) : incognita(44)}<span>Sol</span><b>${S ? S.nome : "Seu signo"}</b></div>
+      <div>${incognita(44)}<span>Lua</span><b>O que sente</b></div>
+      <div>${incognita(44)}<span>Ascendente</span><b>Como chega</b></div>
+    </div>
+    <a class="btn bloco" href="#mapa/novo">${icone("mapa")} Fazer meu mapa astral</a>
+    <small>Grátis e sem cadastro. Seus dados ficam só neste aparelho.</small>
+  </section>`;
+}
+
+/** Convite do Guia do Ano: o próximo ciclo quando o aniversário está perto; senão, o que está em curso. */
+function conviteAno(p, mapa) {
+  const cartao = (sobre, titulo, texto, href, botao) => `<section class="cartao convite ano">
+    <span class="sobrancelha">${sobre}</span><h2>${titulo}</h2><p>${texto}</p>
+    <a class="btn ${p ? "" : "sec"} bloco" href="${href}">${icone("estrela")} ${botao}</a></section>`;
+  if (!p) return cartao("Guia do Ano", "Que nome tem o seu próximo ano?",
+    "“O ano dos encontros”, “O ano da grande meta”, “O ano de brilhar”… A cada aniversário começa um ciclo, e o céu desse momento dá o tom dele. Descubra o seu, mês a mês.",
+    "#mapa/novo/ano", "Descobrir o meu ano");
+  const falta = faltaProximoAno(p);
+  if (falta <= PERTO_DO_ANO) {
+    const prox = proximoAniversario(p.data, hojeISO());
+    const [y, m, d] = prox.split("-").map(Number);
+    const data = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+    const n = nomeDoAno(p, mapa, prox);
+    return cartao(`${emDias(falta)} · seu próximo ano`, n.titulo || "Um novo ciclo vem aí",
+      `${n.titulo ? "É o nome do ciclo que começa" : "O seu próximo ciclo começa"} no seu aniversário, em ${data}. Veja antes o melhor mês para o amor, onde está a sorte e o que vai pedir calma.`,
+      `#ano/${p.id}/proximo`, "Ver o meu próximo ano");
+  }
+  const n = nomeDoAno(p, mapa, hojeISO());
+  return cartao(`Mês ${n.mes} de 12 · seu ano`, n.titulo || "O seu ano em 12 capítulos",
+    "É o ciclo que você está vivendo, de um aniversário ao outro. Veja o melhor mês para o amor, onde está a sorte e o que vai pedir calma.",
+    `#ano/${p.id}`, "Ler o meu ano");
 }
 
 /** Previsão da semana ou do mês. */
@@ -260,7 +309,7 @@ function blocoPeriodo(sig, mapa, tipo) {
     ${pv.eventos.length ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("calendario")}</span><h2>Datas importantes</h2></div>${linhaTempo(pv.eventos)}</section>` : ""}
     ${mapa ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("mapa")}</span><h2>Trânsitos no seu mapa</h2></div>
       ${pv.transitos.length ? `<ul class="lista-itens">${pv.transitos.map((t) => `<li class="${t.natureza}"><b>${t.titulo}</b><small class="apagado" style="display:block">${t.ini === t.fim ? dataMesTxt(t.pico) : `${dataMesTxt(t.ini)} a ${dataMesTxt(t.fim)} · auge em ${dataMesTxt(t.pico)}`}</small><span>${t.texto}</span></li>`).join("")}</ul>` : `<p class="suave">Período tranquilo no seu mapa, sem trânsitos fortes.</p>`}
-    </section>` : `<a class="cartao atalho" href="#mapa/novo"><span class="icone-redondo">${icone("mapa")}</span><div><b>Quer a previsão pelo seu mapa?</b><small>Crie seu mapa e veja os trânsitos exatos do período</small></div>${icone("seta")}</a>`}
+    </section>` : principal() ? "" : conviteMapa(sig)}
     <a class="cartao atalho amor" href="#amor"><span class="icone-redondo">${icone("calendario")}</span><div><b>Melhores dias para o amor</b><small>Ranking dos próximos 30 dias</small></div>${icone("seta")}</a>`;
 }
 function telaHoje() {
@@ -271,11 +320,12 @@ function telaHoje() {
   const sigLua = SIGNOS[signo(ceu.por.lua.lon).signo];
   const ehHoje = diaVisto === hojeISO();
 
-  let h = `
+  const ola = `
     <section class="ola">
       <span class="sobrancelha">${cap(dataLonga(diaVisto))}</span>
       <h1>${p ? `${saudacao()}, ${esc(primeiroNome(p.nome))}` : "Seu céu de hoje"}</h1>
-    </section>
+    </section>`;
+  const heroi = `
     <section class="cartao heroi-lua">
       ${luaSVG(ceu.fase.angulo, 92, SUL)}
       <div>
@@ -288,22 +338,20 @@ function telaHoje() {
           <button data-dia="1" aria-label="Próximo dia">${icone("seta")}</button>
         </div>
       </div>
-    </section>
+    </section>`;
+  const trilho = `
     <section class="trilho-signos" aria-label="Escolha o signo">
       ${p ? `<button class="eu ${sel === "eu" ? "ativo" : ""}" data-signo="eu">${avatar(p.nome, 56)}<span>Você</span></button>` : ""}
       ${SIGNOS.map((s, i) => `<button class="${sel === i ? "ativo" : ""}" data-signo="${i}" aria-label="${s.nome} (${s.datas})">${medalhao(i, 56)}<span>${s.nome}</span></button>`).join("")}
     </section>
     ${sig !== null ? `<div class="alternador tres" role="tablist">${[["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(([k, n]) => `<button data-periodo="${k}" class="${periodo === k ? "ativo" : ""}">${n}</button>`).join("")}</div>` : ""}`;
+  let h = sig === null ? ola + trilho + conviteMapa(null) + heroi : ola + heroi + trilho;
 
   const mapaEu = sel === "eu" && p ? mapaDe(p) : null;
   if (sig !== null && periodo !== "dia") {
-    h += blocoPeriodo(sig, mapaEu, periodo);
+    h += blocoPeriodo(sig, mapaEu, periodo) + (mapaEu || !p ? conviteAno(p, mapaEu) : "");
   } else if (sig === null) {
-    h += `<section class="cartao vazio">
-      <div style="display:flex;justify-content:center;margin-bottom:10px">${icone("brilho", "grande")}</div>
-      <h2>Seu horóscopo personalizado</h2>
-      <p class="suave">Toque no seu signo acima ou crie seu mapa para ver trânsitos feitos só para você.</p>
-      <a class="btn" href="#mapa/novo" style="margin-top:8px">${icone("mais")} Criar meu mapa</a></section>`;
+    h += conviteAno(null);
   } else {
     const ctx = { sig, mapa: mapaEu };
     const hs = horoscopoSigno(sig, ceu, diaVisto, mapaEu);
@@ -322,10 +370,12 @@ function telaHoje() {
           <div class="metrica">${icone("raio")}Energia${pontos(hs.notas.energia)}</div>
         </div>
       </section>
+      ${p ? "" : conviteMapa(sig)}
       ${blocoArco(arcoAmor(ctx, diaVisto, TZ), capitulo.amor)}
       ${hs.avisos.map((a) => `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">${a}</p></section>`).join("")}
       ${vocDoDia(diaVisto, TZ).map((v) => `<section class="cartao aviso">${icone("lua")}<p style="margin:0"><b>Lua fora de curso ${faixaHoras(v)}.</b> Bom para descansar, rever e curtir; evite começar coisas importantes ou tomar decisões nesse intervalo.</p></section>`).join("")}
       ${blocoASeguir(aSeguir(ctx, diaVisto, TZ), sel === "eu" ? p : null, mapaEu, capitulo.continua?.casa)}
+      ${mapaEu || !p ? conviteAno(p, mapaEu) : ""}
       <section class="cartao">
         <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>Seu dia em detalhes</h2>${premium ? "" : `<button class="selo-premium" data-premium>${icone("estrela")}Premium</button>`}</div>
         <div class="areas">${Object.values(hs.areas).sort((a, b) => (PREMIUM_LIGADO ? a.premium - b.premium : 0)).map((a) => `
@@ -477,19 +527,24 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
       local: { nome: f.cidade.value, lat: escolhida.lat, lon: escolhida.lon, tz: escolhida.tz },
     };
     if (editar) estado.perfis = estado.perfis.map((x) => (x.id === p.id ? p : x)); else estado.perfis.push(p);
-    if (!estado.principal) estado.principal = p.id;
+    if (!estado.principal) { estado.principal = p.id; estado.signo = "eu"; }
     salvar();
     aoSalvar(p);
   });
 }
 
 // ---------- tela: mapa ----------
-function telaMapa([id]) {
+const DEPOIS_DO_MAPA = {
+  ano: { rota: "ano", sobre: "Guia do Ano", titulo: "Descubra o nome do seu ano" },
+  relatorio: { rota: "relatorio", sobre: "Relatório do Amor", titulo: "A sua história no amor" },
+};
+function telaMapa([id, destino]) {
+  const dep = (id === "novo" && DEPOIS_DO_MAPA[destino]) || { rota: "mapa", sobre: "Mapa astral", titulo: "O céu do seu nascimento" };
   if (!estado.perfis.length || id === "novo") {
-    render(`<section class="ola"><span class="sobrancelha">Mapa astral</span><h1>O céu do seu nascimento</h1>
+    render(`<section class="ola"><span class="sobrancelha">${dep.sobre}</span><h1>${dep.titulo}</h1>
       <p class="suave">Com data, hora e cidade, calculamos a posição real dos planetas no momento em que você nasceu.</p></section><div id="f"></div>`);
     formPessoa($app.querySelector("#f"), {
-      aoSalvar: (p) => { location.hash = `#mapa/${p.id}`; },
+      aoSalvar: (p) => { location.hash = `#${dep.rota}/${p.id}`; },
       cancelar: estado.perfis.length ? () => history.back() : null,
     });
     return;
@@ -861,8 +916,8 @@ function telaCeu() {
 
 // ---------- subtelas: melhores dias, relatório do amor, guia do ano ----------
 const voltar = (href, txt) => `<a class="voltar" href="${href}">${icone("voltar")} ${txt}</a>`;
-const pedirMapa = (titulo, texto) => `${voltar("#hoje", "Hoje")}<section class="cartao vazio"><div style="display:flex;justify-content:center;margin-bottom:10px">${icone("mapa", "grande")}</div>
-  <h2>${titulo}</h2><p class="suave">${texto}</p><a class="btn" href="#mapa/novo" style="margin-top:8px">${icone("mais")} Criar meu mapa</a></section>`;
+const pedirMapa = (titulo, texto, destino = "") => `${voltar("#hoje", "Hoje")}<section class="cartao vazio"><div style="display:flex;justify-content:center;margin-bottom:10px">${icone("mapa", "grande")}</div>
+  <h2>${titulo}</h2><p class="suave">${texto}</p><a class="btn" href="#mapa/novo${destino}" style="margin-top:8px">${icone("mais")} Criar meu mapa</a></section>`;
 
 const IDEIA_DIA = {
   romance: ["Marque o encontro, faça o convite ou recrie o primeiro. O clima ajuda.", "Quem está só: aceite o convite que recusaria. Quem tem par: tirem uma hora só para vocês.", "Uma surpresa pequena rende mais do que um plano grande.", "Capriche no que você já sabe que agrada e conte um motivo para gostar de estar ali."],
@@ -922,7 +977,7 @@ function telaAmor([quem]) {
 
 function telaRelatorio([id]) {
   const p = perfil(id) || principal();
-  if (!p) { render(pedirMapa("Relatório do Amor", "Crie seu mapa para receber a leitura completa de como você ama, deseja e escolhe parceiros.")); return; }
+  if (!p) { render(pedirMapa("Relatório do Amor", "Crie seu mapa para receber a leitura completa de como você ama, deseja e escolhe parceiros.", "/relatorio")); return; }
   const r = relatorioAmor(mapaDe(p));
   const arco = arcoAmor({ sig: signoSolar(p), mapa: mapaDe(p) }, hojeISO(), TZ);
   const S = (i) => SIGNOS[i].nome;
@@ -954,17 +1009,19 @@ function telaRelatorio([id]) {
     <a class="btn sec bloco" href="#amor" style="margin-top:10px">${icone("calendario")} Melhores dias para o amor</a>`);
 }
 
-function telaAno([id]) {
+function telaAno([id, qual]) {
   const p = perfil(id) || principal();
-  if (!p) { render(pedirMapa("Guia do Ano", "Crie seu mapa para ver a sua revolução solar e o ano mês a mês.")); return; }
-  const g = guiaDoAno({ data: p.data, local: p.local }, mapaDe(p), hojeISO(), TZ);
+  if (!p) { render(pedirMapa("Guia do Ano", "Crie seu mapa para ver a sua revolução solar e o ano mês a mês.", "/ano")); return; }
+  const proximo = qual === "proximo";
+  const g = guiaDoAno({ data: p.data, local: p.local }, mapaDe(p), proximo ? proximoAniversario(p.data, hojeISO()) : hojeISO(), TZ);
   const [hy, hm] = hojeISO().split("-").map(Number);
   const LENTO_IC = { jupiter: "sorte", saturno: "alerta" };
   const longa = (t) => new Date(t).toLocaleDateString("pt-BR", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
   render(`
     ${voltar(`#mapa/${p.id}`, "Mapa")}
-    <section class="ola"><span class="sobrancelha">Guia do Ano · revolução solar</span><h1>O ano de ${esc(primeiroNome(p.nome))}</h1>
+    <section class="ola"><span class="sobrancelha">Guia do Ano · revolução solar</span><h1>O ${proximo ? "próximo " : ""}ano de ${esc(primeiroNome(p.nome))}</h1>
       <p class="suave">De ${longa(g.inicio)} a ${longa(g.fim)}, de um aniversário ao outro.</p></section>
+    <div class="alternador"><a href="#ano/${p.id}" class="${proximo ? "" : "ativo"}">Ano atual</a><a href="#ano/${p.id}/proximo" class="${proximo ? "ativo" : ""}">Próximo ano</a></div>
     <section class="cartao">
       <div class="cartao-cab"><span class="icone-redondo">${icone("sol")}</span><div>${g.comHora ? `<span class="sobrancelha" style="margin-bottom:4px">Ascendente do ano em ${SIGNOS[g.ascSigno].nome}</span>` : ""}<h2>${g.titulo || "O seu ano"}</h2></div></div>
       ${g.comHora ? `<p>${g.tom}</p><p>${g.foco}</p><p class="suave">${g.coracao}</p>` : `<p class="suave">Sem a hora de nascimento, o guia não calcula o ascendente nem as casas do ano. Os trânsitos e o mês a mês continuam valendo.</p>`}
