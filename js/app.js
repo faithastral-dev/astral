@@ -481,9 +481,9 @@ const CHAVE_RETRATOS = "astral.retratos";
 const lerRetratos = () => { try { return JSON.parse(localStorage.getItem(CHAVE_RETRATOS)) || []; } catch { return []; } };
 let aPintar = [];
 function retratoImg(t, esboco = false) {
-  const chave = `1|${esboco}|${JSON.stringify(t)}`, pronto = lerRetratos().find((r) => r[0] === chave);
+  const chave = `2|${esboco}|${JSON.stringify(t)}`, pronto = lerRetratos().find((r) => r[0] === chave);
   if (!pronto) aPintar.push({ chave, t, esboco });
-  return `<img class="retrato" width="656" height="820" alt="${esboco ? "Esboço de um rosto: só o olhar" : "Retrato em grafite da alma gêmea"}" ${pronto ? `src="${pronto[1]}"` : `data-retrato="${aPintar.length - 1}"`}>`;
+  return `<img class="retrato" width="656" height="820" alt="${esboco ? "Esboço de um rosto: só o olhar" : "Retrato da alma gêmea em lápis de cor"}" ${pronto ? `src="${pronto[1]}"` : `data-retrato="${aPintar.length - 1}"`}>`;
 }
 /** Pinta os retratos que ainda não estavam guardados, depois que a tela já apareceu. */
 function pintarRetratos() {

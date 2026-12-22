@@ -16,7 +16,7 @@ const CABELO_F = [
 ];
 const CABELO_M = [
   ["raspado", "curto"], ["cacheado", "curto"], ["topete", "crespo"], ["curto", "cacheado"], ["topete", "crespo"], ["curto", "raspado"],
-  ["topete", "curto"], ["medio", "raspado"], ["medio", "cacheado"], ["curto", "crespo"], ["crespo", "medio"], ["cacheado", "medio"],
+  ["topete", "curto"], ["topete", "raspado"], ["topete", "cacheado"], ["curto", "crespo"], ["crespo", "curto"], ["cacheado", "curto"],
 ];
 const COR = { fogo: ["ruivo", "castanho", "preto"], terra: ["castanho", "preto"], ar: ["mel", "castanho", "preto"], água: ["preto", "castanho"] };
 const ROSTO = { fogo: "marcado", terra: "redondo", ar: "fino", água: "suave" };
@@ -27,7 +27,7 @@ const SOBRANCELHA = { fogo: 0.95, terra: 0.65, ar: 0.3, água: 0.5 };
 const IDADE = [-2, 2, -3, 1, 0, 1, 0, 2, -1, 5, -1, 1];
 const NOME_CABELO = {
   preso: "preso, com mechas soltas", chanel: "curto, na altura do queixo", ondulado: "comprido e ondulado", liso: "comprido e liso", cacheado: "cacheado", crespo: "crespo",
-  raspado: "bem curto", curto: "curto e um pouco bagunçado", topete: "curto dos lados, alto em cima", medio: "comprido, penteado para trás",
+  raspado: "bem curto", curto: "curto e um pouco bagunçado", topete: "curto dos lados, alto em cima",
 };
 const NOME_COR = { preto: "preto", castanho: "castanho", mel: "claro, cor de mel", ruivo: "ruivo" };
 const NOME_OLHOS = { amendoado: "amendoados", grande: "grandes", puxado: "puxados", doce: "de cantos suaves" };

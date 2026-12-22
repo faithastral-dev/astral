@@ -28,7 +28,7 @@ O premium está desligado: tudo é livre. Para ligar os trechos fechados, mude `
 | `js/narrativa.js` | Monta a história: capítulo do dia, arco do amor, atos e "continua" |
 | `js/sinastria.js` | Compatibilidade e mapa composto |
 | `js/alma.js` | Tira do mapa os traços do retrato e a leitura da alma gêmea |
-| `js/retrato.js` | Pinta o retrato em grafite: relevo do rosto iluminado ponto a ponto, mais olhos, cabelo e barba fio a fio |
+| `js/retrato.js` | Pinta o retrato em lápis de cor: relevo do rosto iluminado ponto a ponto, mais olhos, cabelo e barba fio a fio |
 | `js/ritual.js` | O suspense antes do retrato: segurar o coração, leitura do mapa, olhos e rosto |
 | `js/textos.js`, `js/textos-amor.js`, `js/textos-historia.js`, `js/textos-alma.js`, `js/textos-leitura.js` | Todos os textos em pt-BR |
 | `js/roda.js` | Desenho da roda do mapa |
