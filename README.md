@@ -6,7 +6,7 @@ App web instalável (PWA), sem dependências e sem servidor próprio. Funciona n
 
 ## O que faz
 
-- **Alma gêmea** (`#alma`): retrato desenhado no próprio aparelho a partir do mapa (casa 7, Vênus, Lua e Marte), com quem é essa pessoa, onde pode aparecer, os dias mais fortes e o sinal do dia. É um retrato simbólico: o mesmo mapa dá sempre o mesmo desenho.
+- **Alma gêmea** (`#alma`): retrato desenhado no próprio aparelho a partir do mapa (casa 7, Vênus, Lua e Marte), com suspense antes da revelação, intervalo aproximado de idade (10 anos), 12 capítulos sobre a personalidade, onde pode aparecer, os dias mais fortes e o sinal do dia. É um retrato simbólico: o mesmo mapa dá sempre o mesmo desenho.
 - **Hoje**: o dia contado como capítulo (manchete, momento com hora, virada e o que vem depois), com leitura do dia, da semana e do mês, áreas da vida, arco do amor e avisos de retrógrados e de Lua fora de curso. Com um perfil salvo, usa as casas do mapa e mostra os trânsitos pessoais.
 - **Melhores dias para o amor** (`#amor` e `#amor/casal`): ranking dos próximos 30 dias, com o motivo de cada um.
 - **Mapa**: mapa astral completo a partir de data, hora e cidade de nascimento, com roda, planetas, casas (Placidus), elementos, aspectos e interpretações. Daqui saem o **Relatório do Amor** (`#relatorio/<id>`) e o **Guia do Ano**, com revolução solar (`#ano/<id>`).
@@ -28,8 +28,9 @@ O premium está desligado: tudo é livre. Para ligar os trechos fechados, mude `
 | `js/narrativa.js` | Monta a história: capítulo do dia, arco do amor, atos e "continua" |
 | `js/sinastria.js` | Compatibilidade e mapa composto |
 | `js/alma.js` | Tira do mapa os traços do retrato e a leitura da alma gêmea |
-| `js/retrato.js` | Desenha o retrato a lápis em SVG, traço por traço |
-| `js/textos.js`, `js/textos-amor.js`, `js/textos-historia.js`, `js/textos-alma.js` | Todos os textos em pt-BR |
+| `js/retrato.js` | Pinta o retrato em grafite: relevo do rosto iluminado ponto a ponto, mais olhos, cabelo e barba fio a fio |
+| `js/ritual.js` | O suspense antes do retrato: segurar o coração, leitura do mapa, olhos e rosto |
+| `js/textos.js`, `js/textos-amor.js`, `js/textos-historia.js`, `js/textos-alma.js`, `js/textos-leitura.js` | Todos os textos em pt-BR |
 | `js/roda.js` | Desenho da roda do mapa |
 | `js/app.js` | Telas e navegação |
 | `sw.js` | Funcionamento offline. **Aumente `VERSAO` ao publicar mudanças.** |

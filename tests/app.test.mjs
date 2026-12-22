@@ -9,7 +9,8 @@ import { previsaoPeriodo, melhoresDiasAmor, relatorioAmor, guiaDoAno, revolucaoS
 import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "../js/narrativa.js";
 import { SIGNOS, PARES } from "../js/textos.js";
 import { almaGemea } from "../js/alma.js";
-import { retratoSVG } from "../js/retrato.js";
+import { relevo } from "../js/retrato.js";
+import * as TL from "../js/textos-leitura.js";
 import * as TA from "../js/textos-alma.js";
 
 let falhas = 0;
@@ -174,19 +175,25 @@ console.log("Alma gêmea:");
 ok(["ALMA_TITULO", "ALMA_PRESENCA", "ALMA_SINAIS", "ALMA_ONDE", "ALMA_HOJE", "OLHAR_VENUS"].every((k) => TA[k].length === 12 && TA[k].every(Boolean)), "12 textos em cada tema");
 {
   const a1 = almaGemea(m1, "f"), a2 = almaGemea(m1, "f");
-  ok(JSON.stringify(a1) === JSON.stringify(a2) && retratoSVG(a1.tracos) === retratoSVG(a2.tracos), "o mesmo mapa dá sempre o mesmo retrato");
+  ok(JSON.stringify(a1) === JSON.stringify(a2), "o mesmo mapa dá sempre o mesmo retrato");
   ok(a1.signo === signo(m1.casas.cusps[6]).signo && almaGemea(m3).signo === (signo(m3.planetas[0].lon).signo + 6) % 12, "casa 7 real com hora, casa 7 solar sem hora");
   ok(almaGemea(m1, "m").tracos.sexo === "m" && a1.tracos.sexo === "f", "respeita quem a pessoa procura");
-  const vistos = new Set(), cabelos = new Set(), x = { m: 0, f: 0 };
+  const vistos = new Set(), cabelos = new Set(), leituras = new Set(), x = { m: 0, f: 0 };
+  let menor = Infinity;
   let certo = true;
   for (let i = 0; i < 150; i++) {
     const mp = mapaNatal({ utc: Date.UTC(1970 + (i % 38), (i * 5) % 12, 1 + (i * 7) % 28, (i * 11) % 24, (i * 13) % 60), lat: -23.5, lon: -46.6, horaConhecida: i % 4 !== 0 });
-    const a = almaGemea(mp, ["m", "f", "x"][i % 3]), svg = retratoSVG(a.tracos);
+    const a = almaGemea(mp, ["m", "f", "x"][i % 3], 18 + (i % 60)), svg = JSON.stringify(a.tracos);
+    if (a.idade[1] - a.idade[0] !== 10 || a.idade[0] < 18 || a.capitulos.length !== 12 || !/^.{1,}$/s.test(svg)) certo = false;
+    if (i % 25 === 0 && relevo(a.tracos).z.some(Number.isNaN)) certo = false;
+    leituras.add(JSON.stringify(a.capitulos)); menor = Math.min(menor, JSON.stringify(a.capitulos).split(/\s+/).length);
     if (/undefined|NaN|null/.test(svg) || !limpo(a)) certo = false;
     vistos.add(svg); cabelos.add(a.tracos.sexo + a.tracos.cabelo);
     x[almaGemea(mp, "x").tracos.sexo]++;
   }
   ok(certo && vistos.size === 150, `150 mapas, 150 retratos diferentes e completos (${cabelos.size} cabelos)`);
+  ok(leituras.size === 150 && menor > 380, `${leituras.size} leituras diferentes em 150, a menor com ${menor} palavras`);
+  ok(Object.values(TL).every((t) => Array.isArray(t) ? t.length === 12 : Object.keys(t).length === 4), "leitura completa: 12 signos ou 4 elementos em cada tema");
   ok(x.m > 45 && x.f > 45, `“tanto faz” divide bem: ${x.m} homens, ${x.f} mulheres`);
 }
 

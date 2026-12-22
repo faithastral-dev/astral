@@ -1,10 +1,10 @@
 // Service worker: guarda os arquivos do app para funcionar offline.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO para os aparelhos atualizarem.
-const VERSAO = "astral-v9";
+const VERSAO = "astral-v10";
 const FONTES = "astral-fontes";
 const ARQUIVOS = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",
-  "js/app.js", "js/astro.js", "js/geo.js", "js/horoscopo.js", "js/sinastria.js", "js/roda.js", "js/textos.js", "js/calendario.js", "js/ui.js", "js/previsoes.js", "js/textos-amor.js", "js/narrativa.js", "js/textos-historia.js", "js/retrato.js", "js/alma.js", "js/textos-alma.js",
+  "js/app.js", "js/astro.js", "js/geo.js", "js/horoscopo.js", "js/sinastria.js", "js/roda.js", "js/textos.js", "js/calendario.js", "js/ui.js", "js/previsoes.js", "js/textos-amor.js", "js/narrativa.js", "js/textos-historia.js", "js/retrato.js", "js/alma.js", "js/textos-alma.js", "js/textos-leitura.js", "js/ritual.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-512-maskable.png",
 ];
 

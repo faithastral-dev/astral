@@ -464,7 +464,7 @@ details.mes summary small { display: block; color: var(--suave); font: 600 0.78r
 
 /* o papel do desenho */
 .moldura { position: relative; background: #fbf3e8; padding: 7px; border-radius: 4px; box-shadow: 0 18px 44px rgba(10, 0, 14, 0.55); transform: rotate(-1.6deg); }
-.moldura .retrato { display: block; width: 100%; height: auto; border-radius: 2px; }
+.moldura .retrato { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 2px; background: #f6ece0; color: transparent; }
 .moldura.grande { width: min(310px, 80vw); margin: 16px auto 22px; padding: 11px; }
 .moldura .falta { position: absolute; right: 24px; bottom: 26px; color: #a2435f; font: 600 1.2rem/1 var(--display); font-style: italic; transform: rotate(-4deg); }
 .fio { display: block; width: min(300px, 84%); margin: 10px auto 0; overflow: visible; }
@@ -478,10 +478,56 @@ details.mes summary small { display: block; color: var(--suave); font: 600 0.78r
 .alma-revela h1 { margin-top: 8px; }
 .centro-acoes { justify-content: center; margin-top: 18px; }
 .centro-acoes .btn { padding: 12px 18px; }
-/* o desenho aparece traço por traço; o texto espera por ele */
-.passo { animation: riscar 1s ease-out both; animation-delay: var(--s); }
-@keyframes riscar { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
-.desenhando .alma-revela { animation: aparecer 1s 6.4s both; }
+.alma-abre .alma-idade { color: var(--ouro); font: 600 1.35rem/1.2 var(--display); margin-top: 6px; }
+.alma-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.alma-chips span { padding: 7px 13px; border-radius: 999px; background: rgba(255, 111, 163, 0.15); border: 1px solid rgba(255, 111, 163, 0.35); font-size: 0.84rem; font-weight: 600; }
+
+.ficha { margin: 0; }
+.ficha div { display: grid; grid-template-columns: 6.4em 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.ficha div:first-child { border-top: 0; }
+.ficha dt { color: var(--suave); font-size: 0.82rem; line-height: 1.5; }
+.ficha dd { margin: 0; font-size: 0.95rem; line-height: 1.45; }
+.ficha div:first-child dd { color: var(--ouro); font-weight: 700; }
+
+.leitura > h2 { font-size: 1.7rem; line-height: 1.12; text-wrap: balance; }
+.leitura article { position: relative; padding: 24px 0 6px; margin-top: 20px; border-top: 1px solid var(--borda); }
+.leitura h3 { font: 600 1.5rem/1.12 var(--display); margin: 0; padding-right: 44px; }
+.leitura .num { position: absolute; right: 0; top: 16px; font: 600 2.6rem/1 var(--display); color: rgba(255, 111, 163, 0.38); }
+.leitura article > small { display: block; color: var(--ouro); font-weight: 700; font-size: 0.78rem; margin-top: 4px; }
+.leitura p { margin: 11px 0 0; line-height: 1.62; }
+.leitura ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.leitura li { position: relative; padding: 6px 0 6px 24px; line-height: 1.45; }
+.leitura li::before { content: "✦"; position: absolute; left: 0; color: var(--rosa); font-family: var(--glifos); }
+.leitura .sombra { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.24); }
+.leitura .sombra b { line-height: 1.4; }
+.leitura .sombra p { margin-top: 5px; color: var(--suave); font-size: 0.93rem; }
+
+/* o suspense antes do retrato */
+.em-ritual { overflow: hidden; }
+.ritual { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center; gap: 8px; padding: calc(56px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom)); text-align: center; background: radial-gradient(90% 60% at 50% 38%, #4a1638, #1c0a24 62%, #0d0414); animation: aparecer 0.8s both; transition: opacity 0.55s; touch-action: manipulation; }
+.ritual.saindo { opacity: 0; pointer-events: none; }
+.ritual-pular { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 14px; padding: 11px 14px; border: 0; background: none; color: var(--suave); font: 600 0.86rem var(--ui); cursor: pointer; }
+.ritual-palco { width: 100%; display: grid; place-items: center; }
+.ritual-fala { min-height: 104px; display: grid; align-items: start; width: min(100%, 380px); }
+.ritual-pe { min-height: 58px; }
+.ritual-linha { animation: surgir 0.9s both; }
+.ritual-linha small { display: block; color: var(--ouro); font-weight: 700; font-size: 0.84rem; margin-bottom: 6px; }
+.ritual-linha h2 { font-size: 1.9rem; line-height: 1.12; text-wrap: balance; margin: 0; }
+.ritual-linha p { color: var(--suave); margin: 8px 0 0; }
+@keyframes surgir { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
+.ritual-ver { animation: surgir 0.8s both; padding: 15px 26px; }
+.ritual-coracao { position: relative; width: 190px; height: 190px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--rosa); background: radial-gradient(circle, rgba(255, 111, 163, calc(0.18 + var(--p, 0) * 0.5)), transparent 70%); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ritual-coracao .ic { width: 74px; height: 74px; animation: bater 1.5s ease-in-out infinite; pointer-events: none; }
+.ritual-coracao.seguro .ic { animation-duration: 0.62s; }
+.ritual-coracao > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 2; pointer-events: none; }
+.ritual-coracao .anda { stroke: var(--rosa); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+@keyframes bater { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.14); } 28% { transform: scale(1.04); } }
+.ritual-ceu { position: relative; width: 230px; height: 230px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); animation: girar 40s linear infinite; }
+.ritual-ceu b { position: absolute; inset: 74px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 111, 163, 0.75), transparent 70%); animation: bater 1.7s ease-in-out infinite; }
+.ritual-ceu i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(-115px); transition: background 0.8s, box-shadow 0.8s; }
+.ritual-ceu i.acesa { background: var(--ouro); box-shadow: 0 0 22px 5px rgba(242, 198, 109, 0.6); }
+@keyframes girar { to { transform: rotate(360deg); } }
+.moldura.grande.ritual-papel { width: min(330px, 80vw, 46vh); margin: 0; animation: surgir 1.4s both; }
 .nota-alma { text-align: center; color: var(--suave); font-size: 0.82rem; margin: 18px 12px 6px; }
 .nota-alma a { display: inline-block; padding: 8px 0; }
 
