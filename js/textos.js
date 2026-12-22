@@ -18,62 +18,62 @@ export const SIGNOS = [
   {
     nome: "Gêmeos", glifo: "♊" + T, elemento: "ar", modalidade: "mutável", regente: "mercurio", datas: "21/5 a 20/6",
     estilo: "com curiosidade, leveza e jogo de cintura",
-    perfil: "Sua mente não para. Aprende rápido, conversa com qualquer um e se adapta a tudo. Precisa de variedade para não se sentir preso.",
+    perfil: "Sua mente não para. Aprende rápido, conversa com qualquer um e se adapta a tudo. Precisa de variedade para não sentir que parou no lugar.",
     amor: "No amor, a conversa é a porta de entrada. Precisa de alguém que te faça rir e pensar; sem troca mental, o interesse some.",
   },
   {
     nome: "Câncer", glifo: "♋" + T, elemento: "água", modalidade: "cardinal", regente: "lua", datas: "21/6 a 22/7",
     estilo: "com sensibilidade, memória e instinto de proteção",
     perfil: "Você sente tudo em dobro e lembra de tudo. Protege quem ama com unhas e dentes e precisa de um lugar no mundo que chame de casa.",
-    amor: "No amor, se entrega por inteiro quando se sente seguro. Precisa de acolhimento e demonstra afeto cuidando do outro.",
+    amor: "No amor, se entrega por inteiro quando sente segurança. Precisa de acolhimento e demonstra afeto cuidando do outro.",
   },
   {
     nome: "Leão", glifo: "♌" + T, elemento: "fogo", modalidade: "fixo", regente: "sol", datas: "23/7 a 22/8",
     estilo: "com brilho, generosidade e orgulho",
-    perfil: "Você tem presença. Gosta de criar, liderar e ser reconhecido pelo que faz. É generoso e leal, mas não aceita ser ignorado.",
-    amor: "No amor, é intenso, romântico e protetor. Precisa ser admirado e quer sentir orgulho de quem está ao seu lado.",
+    perfil: "Você tem presença. Gosta de criar, liderar e receber reconhecimento pelo que faz. Tem generosidade e lealdade de sobra, mas não aceita indiferença.",
+    amor: "No amor, vive tudo com intensidade, romance e proteção. Precisa de admiração e quer sentir orgulho de quem está ao seu lado.",
   },
   {
     nome: "Virgem", glifo: "♍" + T, elemento: "terra", modalidade: "mutável", regente: "mercurio", datas: "23/8 a 22/9",
     estilo: "com cuidado, método e senso crítico",
-    perfil: "Você enxerga o detalhe que ninguém vê. É prático, prestativo e gosta de melhorar tudo o que toca. Cuidado com a autocrítica exagerada.",
+    perfil: "Você enxerga o detalhe que ninguém vê. Tem senso prático, ajuda sem alarde e gosta de melhorar tudo o que toca. Cuidado com a autocrítica exagerada.",
     amor: "No amor, demonstra afeto em gestos concretos: resolver, ajudar, lembrar. Confia devagar, mas quando confia é muito fiel.",
   },
   {
     nome: "Libra", glifo: "♎" + T, elemento: "ar", modalidade: "cardinal", regente: "venus", datas: "23/9 a 22/10",
     estilo: "com charme, diplomacia e senso de justiça",
-    perfil: "Você busca equilíbrio e beleza em tudo. É sociável, elegante e ótimo em ver os dois lados. Decidir sozinho é o seu desafio.",
+    perfil: "Você busca equilíbrio e beleza em tudo. É sociável, elegante e sabe ver os dois lados. Decidir sem consultar ninguém é o seu desafio.",
     amor: "No amor, é o signo da parceria. Gosta de romance, gentileza e de dividir a vida; brigas e grosseria te desgastam muito.",
   },
   {
     nome: "Escorpião", glifo: "♏" + T, elemento: "água", modalidade: "fixo", regente: "plutao", datas: "23/10 a 21/11",
     estilo: "com intensidade, profundidade e magnetismo",
     perfil: "Você não faz nada pela metade. Tem intuição afiada, enxerga o que está escondido e se transforma depois de cada crise.",
-    amor: "No amor, quer entrega total, confiança absoluta e conexão profunda. É apaixonado e leal, mas não perdoa traição com facilidade.",
+    amor: "No amor, quer entrega total, confiança absoluta e conexão profunda. Ama com paixão e lealdade, mas não perdoa traição com facilidade.",
   },
   {
     nome: "Sagitário", glifo: "♐" + T, elemento: "fogo", modalidade: "mutável", regente: "jupiter", datas: "22/11 a 21/12",
     estilo: "com otimismo, liberdade e vontade de expandir",
-    perfil: "Você precisa de horizonte: viajar, aprender, acreditar em algo maior. É direto, bem-humorado e não suporta se sentir preso.",
-    amor: "No amor, quer um parceiro de aventura. Precisa de espaço e de alguém que cresça junto, sem cobranças sufocantes.",
+    perfil: "Você precisa de horizonte: viajar, aprender, acreditar em algo maior. Fala com franqueza, tem bom humor e não suporta amarras.",
+    amor: "No amor, quer companhia para a aventura. Precisa de espaço e de alguém que cresça junto, sem cobranças sufocantes.",
   },
   {
     nome: "Capricórnio", glifo: "♑" + T, elemento: "terra", modalidade: "cardinal", regente: "saturno", datas: "22/12 a 19/1",
     estilo: "com ambição, disciplina e responsabilidade",
-    perfil: "Você joga o jogo longo. É determinado, realista e assume responsabilidades cedo. O sucesso vem da persistência, e você sabe disso.",
-    amor: "No amor, é reservado no começo, mas sério e comprometido. Demonstra afeto com constância e planos concretos para o futuro.",
+    perfil: "Você joga o jogo longo. Tem determinação, realismo e assume responsabilidades cedo. O sucesso vem da persistência, e você sabe disso.",
+    amor: "No amor, guarda distância no começo, mas leva o compromisso a sério. Demonstra afeto com constância e planos concretos para o futuro.",
   },
   {
     nome: "Aquário", glifo: "♒" + T, elemento: "ar", modalidade: "fixo", regente: "urano", datas: "20/1 a 18/2",
     estilo: "com originalidade, independência e visão de futuro",
     perfil: "Você pensa diferente e não tem medo disso. Valoriza liberdade, amizade e ideias que mudam as coisas. Às vezes parece distante, mas se importa muito.",
-    amor: "No amor, precisa de amizade antes de tudo e de espaço para ser quem é. Relação boa, para você, é entre dois livres.",
+    amor: "No amor, precisa de amizade antes de tudo e de espaço para ser quem é. Relação boa, para você, é entre duas pessoas livres.",
   },
   {
     nome: "Peixes", glifo: "♓" + T, elemento: "água", modalidade: "mutável", regente: "netuno", datas: "19/2 a 20/3",
     estilo: "com empatia, imaginação e sensibilidade",
-    perfil: "Você sente o mundo por dentro. É intuitivo, criativo e compassivo, e absorve o clima de onde está. Precisa de momentos de recolhimento.",
-    amor: "No amor, é romântico e se doa sem medir. Sonha com uma conexão de alma; cuidado para não idealizar demais.",
+    perfil: "Você sente o mundo por dentro. Tem intuição, criatividade e compaixão, e absorve o clima de onde está. Precisa de momentos de recolhimento.",
+    amor: "No amor, vive o romance e se doa sem medir. Sonha com uma conexão de alma; cuidado para não idealizar demais.",
   },
 ];
 
@@ -95,10 +95,10 @@ export const PLANETAS = {
 
 export const CASAS = [
   // tema: para "o foco vai para ..."; em: para "você brilha ..." (com a preposição certa).
-  { tema: "você mesmo, sua imagem e seus começos", em: "na sua imagem, no seu jeito de agir e nos seus começos", curto: "eu" },
+  { tema: "você, sua imagem e seus começos", em: "na sua imagem, no seu jeito de agir e nos seus começos", curto: "você" },
   { tema: "dinheiro, posses e autoestima", em: "no dinheiro, nas posses e na autoestima", curto: "dinheiro" },
   { tema: "comunicação, estudos e convivência com irmãos e vizinhos", em: "na comunicação, nos estudos e na convivência com irmãos e vizinhos", curto: "comunicação" },
-  { tema: "casa, família e raízes", em: "na casa, na família e nas raízes", curto: "lar" },
+  { tema: "casa, família e raízes", em: "em casa, na família e nas raízes", curto: "lar" },
   { tema: "romance, prazer, criatividade e filhos", em: "no romance, no prazer, na criatividade e com os filhos", curto: "romance" },
   { tema: "rotina, trabalho do dia a dia e saúde", em: "na rotina, no trabalho do dia a dia e na saúde", curto: "rotina" },
   { tema: "relacionamentos, casamento e parcerias", em: "nos relacionamentos, no casamento e nas parcerias", curto: "parcerias" },
@@ -114,12 +114,12 @@ export const LUA_SIGNOS = [
   "Você se acalma com estabilidade, conforto e boa comida. Mudanças bruscas te desestabilizam; rotina afetiva te nutre.",
   "Você processa o que sente falando. Precisa de conversa, novidade e alguém que entenda seu humor variável.",
   "Lua no próprio signo: emoções profundas, memória afetiva forte e grande necessidade de lar e acolhimento.",
-  "Você precisa se sentir especial e apreciado. Quando recebe carinho e reconhecimento, devolve em dobro.",
-  "Você se sente seguro quando as coisas estão em ordem. Cuida dos outros de forma prática, mas pode se cobrar demais.",
+  "Você precisa sentir que é especial e que te apreciam. Quando recebe carinho e reconhecimento, devolve em dobro.",
+  "Você sente segurança quando as coisas estão em ordem. Cuida dos outros de forma prática, mas pode se cobrar demais.",
   "Você precisa de harmonia e companhia. Conflitos te tiram do eixo; uma relação equilibrada é o seu porto seguro.",
   "Emoções intensas e reservadas. Confia em poucos, sente tudo fundo e precisa de lealdade total.",
   "Você precisa de liberdade e de algo para acreditar. O bom humor é sua defesa, e a rotina te sufoca.",
-  "Você guarda o que sente e prefere resolver sozinho. Segurança emocional, para você, vem de ter controle e estrutura.",
+  "Você guarda o que sente e prefere resolver por conta própria. Segurança emocional, para você, vem de ter controle e estrutura.",
   "Você lida com as emoções pela razão e precisa de espaço. Amizade e respeito à individualidade te deixam à vontade.",
   "Sensibilidade enorme: absorve o clima de todo mundo. Precisa de silêncio, arte e momentos só seus para se recompor.",
 ];
@@ -129,13 +129,13 @@ export const VENUS_SIGNOS = [
   "Vênus em casa: você ama com os cinco sentidos. Fidelidade, carinho físico e momentos de prazer simples são essenciais.",
   "Você se apaixona pela mente. Flerte, conversa inteligente e bom humor te conquistam; monotonia te afasta.",
   "Você ama cuidando. Busca um relacionamento que seja lar, com intimidade, proteção e laços de família.",
-  "Você ama de forma grandiosa e romântica. Gosta de gestos marcantes, de admirar e ser admirado.",
+  "Você ama de forma grandiosa e romântica. Gosta de gestos marcantes, de admirar e de receber admiração.",
   "Você demonstra amor em atos: ajudar, lembrar, resolver. Valoriza quem é confiável e presente no dia a dia.",
-  "Vênus em casa: você é romântico, charmoso e nasceu para a parceria. Elegância, gentileza e equilíbrio te encantam.",
+  "Vênus em casa: você tem charme, romantismo e nasceu para a parceria. Elegância, gentileza e equilíbrio te encantam.",
   "Você ama com intensidade total. Quer fusão, verdade e química profunda; meio-termo não te serve.",
-  "Você ama com liberdade. Precisa de um parceiro de aventuras, que traga leveza, viagens e crescimento.",
+  "Você ama com liberdade. Precisa de alguém para as aventuras, que traga leveza, viagens e crescimento.",
   "Você ama com seriedade. Demora a se abrir, mas constrói relações sólidas, duradouras e com planos reais.",
-  "Você ama sendo amigo. Precisa de alguém original, que respeite seu espaço e compartilhe ideias e ideais.",
+  "Você ama a partir da amizade. Precisa de alguém original, que respeite seu espaço e compartilhe ideias e ideais.",
   "Vênus exaltada: amor devoto, romântico e compassivo. Você se entrega de alma, mas precisa cuidar para não se anular.",
 ];
 
@@ -143,8 +143,8 @@ export const MARTE_SIGNOS = [
   "Marte em casa: desejo direto, energia alta e coragem para ir atrás do que quer, sem rodeios.",
   "Seu desejo é constante e sensual. Você vai devagar, mas quando quer algo, não desiste.",
   "Você seduz pela palavra. Desejo ligado à curiosidade, ao jogo e à troca de ideias.",
-  "Seu desejo passa pela emoção. Você precisa se sentir seguro para se soltar e defende quem ama com força.",
-  "Desejo teatral e generoso. Você gosta de impressionar, de ser desejado e de viver a paixão em grande estilo.",
+  "Seu desejo passa pela emoção. Você precisa de segurança para se soltar e defende quem ama com força.",
+  "Desejo teatral e generoso. Você gosta de impressionar, de despertar desejo e de viver a paixão em grande estilo.",
   "Você canaliza a energia no detalhe. Desejo cuidadoso, que cresce com confiança e intimidade.",
   "Você busca o desejo na parceria e na harmonia. Seduz com charme; evita confronto, mas sabe negociar.",
   "Marte forte: desejo intenso, magnético e profundo. Você quer entrega total e tem uma força de vontade enorme.",
@@ -155,38 +155,23 @@ export const MARTE_SIGNOS = [
 ];
 
 export const ASC_SIGNOS = [
-  "Você chega chegando: direto, ativo, com cara de quem resolve. Primeira impressão de coragem.",
+  "Você chega chegando: franqueza, energia e cara de quem resolve. Primeira impressão de coragem.",
   "Você transmite calma e confiança. As pessoas te veem como alguém estável, elegante e de bom gosto.",
-  "Você parece jovem, curioso e comunicativo. Puxa conversa fácil e passa uma energia leve.",
-  "Você transmite acolhimento. Parece reservado no início, mas logo as pessoas se sentem em casa com você.",
-  "Você tem presença e brilho. É notado ao entrar num lugar e passa uma imagem calorosa e confiante.",
-  "Você parece discreto, organizado e atento. Passa a impressão de alguém competente e confiável.",
-  "Você é charmoso e agradável. Passa uma imagem simpática, diplomática e cuidadosa com a aparência.",
+  "Você tem um ar jovem e curioso. Puxa conversa fácil e passa uma energia leve.",
+  "Você transmite acolhimento. Parece guardar distância no início, mas logo as pessoas se sentem em casa com você.",
+  "Você tem presença e brilho. As pessoas notam quando você entra num lugar, e você passa uma imagem calorosa e confiante.",
+  "Você transmite discrição, organização e atenção. Passa a impressão de alguém competente e confiável.",
+  "Você tem charme e é agradável. Passa uma imagem simpática, diplomática e cuidadosa com a aparência.",
   "Você tem um olhar intenso e um ar de mistério. As pessoas sentem sua força antes de te conhecer.",
-  "Você parece aberto, otimista e aventureiro. Passa uma energia expansiva e bem-humorada.",
-  "Você transmite seriedade e maturidade. Parece mais velho no começo da vida e fica mais leve com o tempo.",
+  "Você transmite abertura, otimismo e gosto por aventura. Passa uma energia expansiva e bem-humorada.",
+  "Você transmite seriedade e maturidade. Parece ter mais idade no começo da vida e fica mais leve com o tempo.",
   "Você parece original e um pouco fora da curva. Passa uma imagem amigável, mas independente.",
-  "Você parece sensível, gentil e sonhador. Tem um jeito suave que acolhe e às vezes se mistura ao ambiente.",
+  "Você parece sensível, gentil e com a cabeça nos sonhos. Tem um jeito suave que acolhe e às vezes se mistura ao ambiente.",
 ];
 
-// Lua em trânsito pela casa N contada a partir do seu signo (signo solar = casa 1).
-export const DIA_LUA_CASA = [
-  "A Lua no seu signo renova a energia e deixa as emoções à flor da pele. Bom dia para tomar a frente e cuidar de você.",
-  "O foco vai para o dinheiro e para o que te dá segurança. Evite gastos por impulso e valorize o que já tem.",
-  "Dia de conversas, recados e pequenos deslocamentos. Uma troca rápida pode trazer uma boa ideia.",
-  "A família e a casa pedem atenção. Recolher-se um pouco e cuidar do seu canto vai te fazer bem.",
-  "Clima de prazer, criatividade e romance. Permita-se se divertir e mostrar seu brilho.",
-  "Hora de organizar a rotina e cuidar do corpo. Pequenas tarefas resolvidas trazem uma grande sensação de alívio.",
-  "As relações ficam no centro. Parcerias, acordos e conversas a dois ganham importância hoje.",
-  "Dia intenso, bom para assuntos profundos e para resolver o que estava mal resolvido. Confie na intuição.",
-  "Vontade de sair da rotina, aprender algo ou planejar uma viagem. Pense grande.",
-  "Carreira e objetivos em destaque. Sua imagem está em evidência; aja com responsabilidade.",
-  "Amigos e grupos trazem boas notícias. Ótimo dia para trocar ideias e pensar no futuro.",
-  "Dia mais introspectivo. Descanse, durma bem e escute o que está por trás das suas emoções.",
-];
-
+// Lua em trânsito pela casa N (natal, se houver hora; senão, contada a partir do signo).
 export const AMOR_LUA_CASA = [
-  "Você está magnético hoje. Tome a iniciativa: o que você demonstra chega forte no outro.",
+  "Seu magnetismo está em alta hoje. Tome a iniciativa: o que você demonstra chega forte no outro.",
   "O amor pede gestos concretos. Um presente simples, um jantar ou um carinho físico falam mais que palavras.",
   "Uma conversa leve pode virar flerte. Mande aquela mensagem; o diálogo está a seu favor.",
   "Clima de aconchego. Um programa a dois em casa fortalece o vínculo mais do que qualquer saída.",
@@ -202,7 +187,7 @@ export const AMOR_LUA_CASA = [
 
 // Vênus em trânsito pela casa N a partir do seu signo: clima amoroso das próximas semanas.
 export const VENUS_CASA = [
-  "Vênus no seu signo deixa você mais bonito e atraente. Fase ótima para se cuidar e conquistar.",
+  "Vênus ilumina a sua imagem e aumenta seu poder de atração. Fase ótima para se cuidar e conquistar.",
   "Vênus favorece o dinheiro e os prazeres. Você valoriza mais quem te dá segurança.",
   "Vênus facilita conversas doces e encontros casuais. O flerte está no ar.",
   "Vênus traz harmonia para o lar. Fase boa para receber, decorar e curtir a família.",
@@ -217,7 +202,7 @@ export const VENUS_CASA = [
 ];
 
 export const MARTE_CASA = [
-  "Marte no seu signo te deixa com energia de sobra e pressa. Use a força, mas cuide da impaciência.",
+  "Marte te deixa com energia de sobra e pressa. Use a força, mas cuide da impaciência.",
   "Energia voltada para ganhar dinheiro. Cuidado com gastos impulsivos.",
   "Mente acelerada e palavras afiadas. Ótimo para argumentar; ruim para discutir no trânsito.",
   "Energia dentro de casa: reformas, mudanças ou tensões familiares. Canalize bem.",
@@ -740,7 +725,7 @@ export const AREAS = {
     nome: "Amizades", icone: "amigos", casas: [11, 3], regente: "mercurio", premium: false,
     bom: [
       "Amigos trazem alegria e boas notícias. Ótimo dia para marcar um encontro.",
-      "Você está sociável e magnético. Novas amizades podem surgir.",
+      "Sua energia está sociável e atrai gente boa. Novas amizades podem surgir.",
       "Um amigo pode te ajudar com algo importante. Aceite o apoio.",
       "Conversas animadas e boas ideias em grupo.",
     ],
@@ -753,7 +738,7 @@ export const AREAS = {
     dificil: [
       "Possíveis mal-entendidos com amigos. Evite indiretas e fale com clareza.",
       "Cuidado com fofoca e com expectativas altas em grupo.",
-      "Você pode se sentir deslocado. Tudo bem ficar mais na sua hoje.",
+      "Você pode se sentir fora do lugar. Tudo bem ficar mais na sua hoje.",
       "Um amigo pode pedir mais do que você pode dar. Saiba dizer não.",
     ],
   },
@@ -767,7 +752,7 @@ export const FACA_EVITE = [
   { faca: ["Ficar em casa", "Ligar para a família", "Arrumar seu canto"], evite: ["Remoer o passado", "Discussões em casa", "Excesso de compromissos"] },
   { faca: ["Flertar", "Um encontro especial", "Criar algo"], evite: ["Ciúme bobo", "Levar tudo a sério", "Esconder o que sente"] },
   { faca: ["Cuidar do corpo", "Organizar a rotina", "Ajudar alguém"], evite: ["Perfeccionismo", "Pular refeições", "Se sobrecarregar"] },
-  { faca: ["Conversar a dois", "Fazer acordos", "Ouvir com atenção"], evite: ["Querer ter razão", "Decidir sozinho", "Comparar a relação"] },
+  { faca: ["Conversar a dois", "Fazer acordos", "Ouvir com atenção"], evite: ["Querer ter razão", "Decidir sem o outro", "Comparar a relação"] },
   { faca: ["Conversas profundas", "Confiar na intuição", "Encerrar ciclos"], evite: ["Controlar o outro", "Desconfiança", "Guardar mágoa"] },
   { faca: ["Planejar uma viagem", "Aprender algo novo", "Pensar grande"], evite: ["Rotina engessada", "Julgar os outros", "Exagerar"] },
   { faca: ["Focar nas metas", "Mostrar seu trabalho", "Agir com responsabilidade"], evite: ["Procrastinar", "Misturar trabalho e afeto", "Rigidez"] },
@@ -775,8 +760,56 @@ export const FACA_EVITE = [
   { faca: ["Descansar", "Meditar ou escrever", "Dormir cedo"], evite: ["Decisões importantes", "Exposição demais", "Se cobrar"] },
 ];
 
-export const NATUREZA_TRANSITO = {
-  harmonia: "de forma favorável. Aproveite: as coisas fluem com menos esforço.",
-  tensao: "com atrito. Pode haver pressão, mas é um bom momento para ajustar o que não funciona.",
-  fusao: "com força total. Esse tema fica em destaque e pede sua atenção.",
+// Fecho de cada trânsito, pelo planeta que passa e pela natureza do aspecto.
+export const TRANSITO_FIM = {
+  sol: {
+    harmonia: "O caminho fica claro e você se expressa com naturalidade.",
+    tensao: "Você sente que precisa escolher entre agradar e ser quem é.",
+    fusao: "Esse tema vem para o centro da cena e pede uma decisão sua.",
+  },
+  lua: {
+    harmonia: "Por algumas horas, sentir e agir andam juntos.",
+    tensao: "O humor oscila rápido; espere passar antes de concluir qualquer coisa.",
+    fusao: "A emoção fala primeiro. Escute, mas não assine nada por impulso.",
+  },
+  mercurio: {
+    harmonia: "Uma conversa ou uma mensagem ajuda a destravar.",
+    tensao: "Cuidado com a pressa ao falar: metade do atrito é mal-entendido.",
+    fusao: "O assunto não sai da cabeça, e uma notícia pode chegar.",
+  },
+  venus: {
+    harmonia: "A gentileza abre portas, e algo bonito pode vir daí.",
+    tensao: "Você quer prazer e quer paz, e hoje os dois não vêm juntos. Escolha com carinho.",
+    fusao: "O clima fica doce e atraente. Deixe que cuidem de você também.",
+  },
+  marte: {
+    harmonia: "Sobra coragem: é hora de dar o passo que você ensaiava.",
+    tensao: "A irritação mostra onde falta limite. Use a força para resolver, não para ferir.",
+    fusao: "A vontade fica urgente. Gaste essa energia em algo que valha a pena.",
+  },
+  jupiter: {
+    harmonia: "Uma porta se abre com menos esforço do que você imaginava.",
+    tensao: "O convite é tentador e pode ser grande demais. Aceite a parte que cabe na sua vida.",
+    fusao: "Tudo cresce aqui, inclusive as expectativas. Aproveite e cuide da medida.",
+  },
+  saturno: {
+    harmonia: "O que você construir agora fica de pé por muito tempo.",
+    tensao: "A cobrança cansa, mas mostra o que precisa de base antes de seguir.",
+    fusao: "É um teste de maturidade: menos promessa, mais compromisso.",
+  },
+  urano: {
+    harmonia: "Uma mudança chega como alívio e traz ar novo.",
+    tensao: "O chão se mexe. O que cair provavelmente já estava solto.",
+    fusao: "Nada fica como antes. Deixe espaço para a surpresa.",
+  },
+  netuno: {
+    harmonia: "A inspiração chega, e sua intuição acerta o alvo.",
+    tensao: "Há neblina no caminho. Confirme os fatos antes de se entregar.",
+    fusao: "Sonho e realidade se misturam. Bonito de viver, melhor com os pés no chão.",
+  },
+  plutao: {
+    harmonia: "Uma força que você nem lembrava volta para as suas mãos.",
+    tensao: "Algo antigo pede para acabar. Resistir cansa mais do que soltar.",
+    fusao: "Uma fase termina de verdade, e outra versão sua começa.",
+  },
 };

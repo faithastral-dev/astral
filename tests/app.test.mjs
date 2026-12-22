@@ -4,7 +4,9 @@ import { localParaUtc } from "../js/geo.js";
 import { mapaNatal, signo, sep } from "../js/astro.js";
 import { ceuDoDia, horoscopoSigno, transitosPessoais, horoscopoCasal } from "../js/horoscopo.js";
 import { sinastria, compatSignos, mapaComposto } from "../js/sinastria.js";
-import { mesDoCeu } from "../js/calendario.js";
+import { mesDoCeu, eclipses, luaForaDeCurso } from "../js/calendario.js";
+import { previsaoPeriodo, melhoresDiasAmor, relatorioAmor, guiaDoAno, revolucaoSolar } from "../js/previsoes.js";
+import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "../js/narrativa.js";
 import { SIGNOS, PARES } from "../js/textos.js";
 
 let falhas = 0;
@@ -23,7 +25,7 @@ ok(signo(ceu.por.sol.lon).signo === 8 || signo(ceu.por.sol.lon).signo === 9, "So
 for (let s = 0; s < 12; s++) {
   const h = horoscopoSigno(s, ceu, "2026-12-21");
   const notas = Object.values(h.notas);
-  if (!h.geral || !h.amor || !h.fase_amor || notas.some((n) => n < 1 || n > 5)) {
+  if (!h.energia_txt || !h.faca || !h.evite || notas.some((n) => n < 1 || n > 5)) {
     ok(false, `horóscopo incompleto para ${SIGNOS[s].nome}`);
   }
 }
@@ -87,6 +89,76 @@ ok(dez.dias.length === 31, "31 dias na grade");
 const out = mesDoCeu(2026, 10, "America/Sao_Paulo");
 const mr = out.eventos.find((e) => e.tipo === "retro" && e.titulo.startsWith("Mercúrio"));
 ok(mr && ["23/10/2026", "24/10/2026"].includes(dataSP(mr.t)), `Mercúrio fica retrógrado em ${mr && dataSP(mr.t)} (referência: 24/10/2026)`);
+
+console.log("Eclipses e Lua fora de curso (v6):");
+const ecl = eclipses(Date.UTC(2026, 0, 1), Date.UTC(2027, 0, 1)).map((e) => `${e.solar ? "S" : "L"}${new Date(e.t).toISOString().slice(0, 10)}`);
+ok(ecl.join(" ") === "S2026-02-17 L2026-03-03 S2026-08-12 L2026-08-28", `os 4 eclipses de 2026: ${ecl.join(" ")}`);
+const voc = luaForaDeCurso(Date.UTC(2026, 11, 11), Date.UTC(2026, 11, 12))[0];
+// Referência (Authority Astrology): 10/12/2026 19:13 UTC a 12/12 16:08 UTC.
+ok(voc && Math.abs(voc.inicio - Date.UTC(2026, 11, 10, 19, 13)) < 15 * 60000 && Math.abs(voc.fim - Date.UTC(2026, 11, 12, 16, 8)) < 15 * 60000, "Lua fora de curso de 10 a 12/12/2026");
+
+console.log("Previsões, dias do amor, relatório e guia (v6):");
+const TZ = "America/Sao_Paulo";
+const limpo = (o) => !/undefined|NaN|null\b/.test(JSON.stringify(o, (k, v) => (v === null ? undefined : v)));
+let bom = true;
+for (let s = 0; s < 12; s++) for (const n of [7, 30]) {
+  const pv = previsaoPeriodo({ sig: s, mapa: null }, "2026-12-21", n, TZ);
+  if (pv.dias.length !== n || !limpo(pv)) { bom = false; ok(false, `previsão de ${n} dias, ${SIGNOS[s].nome}`); }
+}
+ok(bom, "semana e mês completos nos 12 signos");
+for (const [nome, m] of [["com hora", m1], ["sem hora", m3]]) {
+  const sig = signo(m.planetas[0].lon).signo;
+  ok(limpo(previsaoPeriodo({ sig, mapa: m }, "2026-12-21", 30, TZ)), `previsão pelo mapa, ${nome}`);
+  const ma = melhoresDiasAmor({ sig, mapa: m }, "2026-12-21", 30, TZ);
+  ok(ma.dias.length === 30 && ma.melhores.length === 5 && ma.dias.every((d) => d.score >= 5 && d.score <= 98) && limpo(ma), `melhores dias, ${nome}`);
+  ok(ma.evitar.every((d) => !ma.melhores.includes(d)), `dia a evitar nunca está entre os melhores, ${nome}`);
+  const rel = relatorioAmor(m);
+  ok(limpo(rel) && !!rel.casa7 === !!m.casas, `relatório do amor, ${nome}`);
+}
+const g = guiaDoAno({ data: "1992-03-08", local: { lat: -22.91, lon: -43.17 } }, m1, "2026-12-21", TZ);
+ok(g.meses.length === 12 && limpo(g), "guia do ano com 12 meses");
+const rs = revolucaoSolar(m1, 2026, 3, 8, { lat: -22.91, lon: -43.17 });
+ok(sep(rs.mapa.planetas[0].lon, m1.planetas[0].lon) < 0.001, "revolução solar: Sol volta ao grau natal");
+const antes = guiaDoAno({ data: "1992-03-08", local: { lat: -22.91, lon: -43.17 } }, m1, "2026-03-07", TZ);
+ok(antes.ano === 2025, "antes do aniversário vale o guia do ano anterior");
+const bissexto = mapaNatal({ utc: localParaUtc("1992-02-29", "10:00", TZ), lat: -22.91, lon: -43.17 });
+ok(limpo(guiaDoAno({ data: "1992-02-29", local: { lat: -22.91, lon: -43.17 } }, bissexto, "2026-12-21", TZ)), "guia de quem nasceu em 29/02");
+
+console.log("Narrativa:");
+const leitores = [...SIGNOS.map((_, s) => ({ sig: s, mapa: null })), { sig: 11, mapa: m1 }, { sig: 6, mapa: m3 }];
+let inteiras = true, repetidas = 0, pares = 0;
+for (const ctx of leitores) {
+  let antes = null;
+  for (let i = 0; i < 60; i++) {
+    const iso = new Date(Date.UTC(2026, 11, 1 + i)).toISOString().slice(0, 10);
+    const c = capituloDia(ctx, iso, TZ);
+    const fimDia = localParaUtc(new Date(Date.UTC(2026, 11, 2 + i)).toISOString().slice(0, 10), "00:00", TZ);
+    if (!limpo(c) || !c.titulo || !c.continua || c.continua.t < fimDia) { inteiras = false; ok(false, `capítulo de ${iso}`); }
+    if (antes) { pares++; if (antes === c.titulo) repetidas++; }
+    antes = c.titulo;
+  }
+}
+ok(inteiras, "60 dias de capítulos completos, sempre com continuação futura");
+ok(repetidas / pares < 0.05, `manchete quase nunca repete a da véspera (${repetidas} de ${pares})`);
+for (const ctx of leitores) {
+  const arco = arcoAmor(ctx, "2026-12-21", TZ);
+  const agora = localParaUtc("2026-12-21", "12:00", TZ);
+  if (!limpo(arco) || arco.inicio > agora || arco.fim < agora || arco.dia > arco.total) ok(false, "arco do amor");
+  const s = aSeguir(ctx, "2026-12-21", TZ);
+  if (!limpo(s) || s.amor.faltam < 1 || s.virada?.faltam < 1) ok(false, "a seguir");
+  for (const n of [7, 30]) { const a = atosPeriodo(ctx, "2026-12-21", n, TZ); if (!limpo(a) || !a.comeco || !a.depois) ok(false, "atos do período"); }
+}
+ok(true, "arco do amor, ganchos e atos em 14 leituras");
+const anoN = nomeDoAno({ data: "1992-03-08", local: { lat: -22.91, lon: -43.17 } }, m1, "2026-12-21");
+ok(anoN.mes === 10 && anoN.titulo === g.titulo, `nome do ano bate com o guia: ${anoN.titulo}, mês ${anoN.mes}`);
+// Ascendentes quase opostos: as 12 casas do composto precisam somar 360 graus, em ordem.
+const falso = (asc) => ({ planetas: m1.planetas, casas: { cusps: Array.from({ length: 12 }, (_, i) => (asc + i * 30 + (i % 3) * 4) % 360) } });
+const cc = mapaComposto(falso(10), { ...falso(188), casas: { cusps: Array.from({ length: 12 }, (_, i) => (188 + i * 30 - (i % 3) * 5 + 360) % 360) } }).casas.cusps;
+const soma = cc.reduce((t, c, i) => t + ((cc[(i + 1) % 12] - c + 360) % 360), 0);
+ok(Math.abs(soma - 360) < 1e-6, "mapa do casal com ascendentes opostos mantém as casas em ordem");
+const ctxC = { sig: 0, mapa: comp, parceiros: [{ mapa: m1, nome: "Ana" }, { mapa: m2, nome: "Bia" }] };
+const mc = melhoresDiasAmor(ctxC, "2026-12-21", 30, TZ);
+ok(limpo(mc) && mc.dias.filter((d) => d.score >= 98).length < 5, `dias do casal sem saturar: ${mc.dias.map((d) => d.score).join(" ")}`);
 
 console.log(falhas ? `\n${falhas} falha(s)` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

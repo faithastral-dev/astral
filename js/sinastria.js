@@ -122,7 +122,11 @@ export function mapaComposto(mapaA, mapaB) {
   const planetas = mapaA.planetas.map((p) => ({ id: p.id, lon: meio(p.lon, porB[p.id].lon), retro: false }));
   let casas = null;
   if (mapaA.casas && mapaB.casas) {
-    const cusps = mapaA.casas.cusps.map((c, i) => meio(c, mapaB.casas.cusps[i]));
+    // Todas as cúspides usam o mesmo lado do ponto médio que o ascendente. Escolher o lado
+    // cúspide a cúspide embaralharia as casas quando os ascendentes são quase opostos.
+    const cA = mapaA.casas.cusps, cB = mapaB.casas.cusps;
+    const d0 = diff(cB[0], cA[0]);
+    const cusps = cA.map((c, i) => norm(c + (d0 + diff(cB[i] - cA[i], d0)) / 2));
     casas = { asc: cusps[0], mc: cusps[9], cusps, sistema: "composto (pontos médios)" };
     for (const p of planetas) p.casa = casaDe(p.lon, cusps);
   }

@@ -4,6 +4,8 @@ import { buscarCidades, localParaUtc, fusoLocal } from "./geo.js";
 import { ceuDoDia, horoscopoSigno, transitosPessoais, luaNaCasaNatal, horoscopoCasal } from "./horoscopo.js";
 import { sinastria, compatSignos, mapaComposto } from "./sinastria.js";
 import { mesDoCeu } from "./calendario.js";
+import { previsaoPeriodo, melhoresDiasAmor, notaAmor, vocDoDia, relatorioAmor, guiaDoAno, TAGS_AMOR } from "./previsoes.js";
+import { capituloDia, arcoAmor, aSeguir, atosPeriodo, nomeDoAno } from "./narrativa.js";
 import { rodaSVG } from "./roda.js";
 import {
   SIGNOS, PLANETAS, CASAS, LUA_SIGNOS, VENUS_SIGNOS, MARTE_SIGNOS, ASC_SIGNOS, ELEMENTOS, MODOS, COMPOSTO_SOL,
@@ -64,6 +66,18 @@ function mapaDe(p) {
   return cacheMapas.get(chave);
 }
 const signoSolar = (p) => signo(mapaDe(p).planetas[0].lon).signo;
+/** Contexto de leitura do casal: o mapa composto mais os dois mapas. Os nomes já saem escapados. */
+function ctxCasal(A, B) {
+  const mA = mapaDe(A), mB = mapaDe(B), comp = mapaComposto(mA, mB);
+  return {
+    sig: signo(comp.planetas[0].lon).signo, mapa: comp,
+    parceiros: [{ mapa: mA, nome: esc(primeiroNome(A.nome)) }, { mapa: mB, nome: esc(primeiroNome(B.nome)) }],
+  };
+}
+/** O que vem depois do gancho. Com o premium desligado, aparece tudo. */
+const continuacao = (html, chamada) => premiumAtivo() ? html : `<section class="cartao vazio">
+  <div style="display:flex;justify-content:center;margin-bottom:10px">${icone("estrela", "grande")}</div>
+  <h2>${chamada}</h2><button class="btn bloco" data-premium style="margin-top:12px">Continuar a leitura</button></section>`;
 
 // ---------- fundo estrelado ----------
 (function estrelas() {
@@ -78,17 +92,30 @@ const signoSolar = (p) => signo(mapaDe(p).planetas[0].lon).signo;
 })();
 
 // ---------- rotas ----------
-const rotas = { hoje: telaHoje, mapa: telaMapa, casal: telaCasal, ceu: telaCeu, perfis: telaPerfis };
+const rotas = { hoje: telaHoje, mapa: telaMapa, casal: telaCasal, ceu: telaCeu, perfis: telaPerfis, amor: telaAmor, relatorio: telaRelatorio, ano: telaAno };
+const ABA_DE = { amor: "hoje", relatorio: "mapa", ano: "mapa" };
 function rotear() {
   const [aba, ...resto] = location.hash.replace(/^#/, "").split("/");
   const nome = rotas[aba] ? aba : "hoje";
-  document.querySelectorAll(".abas a").forEach((a) => a.classList.toggle("ativa", a.dataset.aba === nome));
+  const abaAtiva = ABA_DE[nome] || nome;
+  document.querySelectorAll(".abas a").forEach((a) => a.classList.toggle("ativa", a.dataset.aba === abaAtiva));
   $app.innerHTML = "";
   rotas[nome](resto);
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", rotear);
 function render(html) { $app.innerHTML = html; animar($app); }
+$app.addEventListener("click", (e) => { if (e.target.closest("[data-premium]")) abrirPremium(); });
+
+// O app fica aberto de um dia para o outro no celular: ao voltar, passa para o dia certo.
+let hojeVisto = hojeISO();
+document.addEventListener("visibilitychange", () => {
+  const h = hojeISO();
+  if (document.hidden || h === hojeVisto) return;
+  if (diaVisto === hojeVisto) diaVisto = h;
+  hojeVisto = h;
+  if (!document.querySelector("form")) rotear();
+});
 
 // ---------- premium ----------
 function abrirPremium() {
@@ -96,12 +123,13 @@ function abrirPremium() {
   fundo.className = "folha-fundo";
   fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true" aria-label="Astral Premium">
     <span class="sobrancelha" style="color:var(--ouro)">Astral Premium</span>
-    <h2>Seu dia completo, área por área</h2>
-    <p class="suave">Leituras diárias de Profissional, Dinheiro e Saúde, calculadas com o céu real sobre o seu signo.</p>
+    <h2>A sua história continua</h2>
+    <p class="suave">O capítulo de hoje é seu. O Premium abre o que vem depois, com datas.</p>
     <ul>
-      <li>${icone("maleta")} Carreira e trabalho todos os dias</li>
-      <li>${icone("sorte")} Dinheiro e oportunidades</li>
-      <li>${icone("raio")} Saúde e disposição</li>
+      <li>${icone("estrela")} Guia do Ano, mês a mês</li>
+      <li>${icone("coracao")} Relatório do Amor completo</li>
+      <li>${icone("calendario")} Todos os melhores dias para o amor</li>
+      <li>${icone("maleta")} Carreira, dinheiro e saúde todos os dias</li>
     </ul>
     <button class="btn bloco" disabled>Assinatura em breve</button>
     <button class="btn sec bloco" data-previa>Ver uma prévia grátis hoje</button>
@@ -115,6 +143,126 @@ function abrirPremium() {
 
 // ---------- tela: hoje ----------
 let diaVisto = hojeISO();
+let periodo = "dia";
+const horaTxt = (t) => new Date(t).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+const semPonto = (t) => t.replaceAll(".", ""); // "sáb., 26 de dez." -> "sáb, 26 de dez"
+const diaCurtoTxt = (iso) => { const [y, m, d] = iso.split("-").map(Number); return semPonto(new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" })); };
+const dataHoraTxt = (t) => semPonto(new Date(t).toLocaleString("pt-BR", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+const mesAnoTxt = (y, m) => cap(new Date(y, m - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
+const dataMesTxt = (t) => semPonto(new Date(t).toLocaleDateString("pt-BR", { timeZone: TZ, day: "numeric", month: "short" }));
+function faixaHoras(v) {
+  const ini = isoDoInstante(v.inicio), fim = isoDoInstante(v.fim);
+  if (ini === fim) return `das ${horaTxt(v.inicio)} às ${horaTxt(v.fim)}`;
+  return `de ${diaCurtoTxt(ini)}, ${horaTxt(v.inicio)}, até ${diaCurtoTxt(fim)}, ${horaTxt(v.fim)}`;
+}
+/** "amanhã, às 3h20", "quinta-feira, às 14h" ou "8 de jan". */
+function quandoTxt(t, comHora = true) {
+  const iso = isoDoInstante(t);
+  const n = Math.round((Date.parse(iso) - Date.parse(hojeISO())) / 86400000);
+  const dia = n === 0 ? "hoje" : n === 1 ? "amanhã" : n > 1 && n < 7
+    ? new Date(t).toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "long" }) : dataMesTxt(t);
+  return comHora ? `${dia}, às ${horaTxt(t)}` : dia;
+}
+const emDias = (n) => (n === 1 ? "Amanhã" : `Em ${n} dias`);
+const isoDoInstante = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: TZ });
+const icEventoCeu = (e) => (e.tipo === "fase" || e.tipo === "eclipse") ? luaSVG(["🌑", "🌓", "🌕", "🌗"].indexOf(e.icone) * 90, 30, SUL) : e.icone;
+const linhaTempo = (evs, quando = dataHoraTxt) => `<ul class="linha-tempo">${evs.map((e) => `<li class="ev-${e.tipo}"><span class="ev-ic">${icEventoCeu(e)}</span><div><small>${quando(e.t)}</small><b>${e.titulo}</b><p>${e.texto}</p></div></li>`).join("")}</ul>`;
+
+const diaSemana = (iso) => new Date(iso + "T12:00:00").getDay();
+const semanaCab = ["D", "S", "T", "Q", "Q", "S", "S"].map((d) => `<small>${d}</small>`).join("");
+
+/** Capítulo do dia: manchete, abertura, momento com hora, virada e continuação. */
+function blocoCapitulo(c) {
+  const passos = [];
+  if (c.momento) passos.push({ t: c.momento.t, ic: c.momento.tenso ? "alerta" : "brilho", h: `<b>${horaTxt(c.momento.t)}</b> ${cap(c.momento.texto)}.` });
+  if (c.virada && !c.virada.jaFoi) passos.push({ t: c.virada.t, ic: "lua", h: `<b>${horaTxt(c.virada.t)}</b> A história vira e ${c.virada.texto}.` });
+  passos.sort((a, b) => a.t - b.t);
+  return `<section class="cartao capitulo">
+    <span class="sobrancelha">Capítulo do dia</span>
+    <h2>${c.titulo}</h2>
+    <p>${c.abertura}</p>
+    ${passos.length ? `<ul class="momentos">${passos.map((x) => `<li>${icone(x.ic)}<span>${x.h}</span></li>`).join("")}</ul>` : ""}
+    ${c.continua ? `<p class="continua"><span>Continua ${quandoTxt(c.continua.t)}</span>A história ${c.continua.texto}. <em>${c.continua.pergunta}</em></p>` : ""}
+  </section>`;
+}
+
+/** Arco do amor: em que ponto do capítulo de Vênus a pessoa está. */
+function blocoArco(arco, textoDia) {
+  return `<section class="cartao amor">
+    <div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><div style="flex:1"><span class="sobrancelha" style="margin-bottom:4px">Sua história no amor</span><h2>${arco.titulo}</h2></div></div>
+    <p>${textoDia}</p>
+    <p class="suave">${arco.texto} ${arco.meio}</p>
+    <div class="arco"><i style="--v:${arco.progresso}%"></i><small>Dia ${arco.dia} de ${arco.total}</small><small>até ${dataMesTxt(arco.fim)}</small></div>
+    <p class="continua"><span>Próximo capítulo</span>“${arco.proximo}” começa em ${dataMesTxt(arco.fim)}.</p>
+  </section>`;
+}
+
+/** Ganchos: o que vem depois na história, com data. */
+function blocoASeguir(s, p, mapa, casaJaDita) {
+  const v = s.virada;
+  const ano = p && mapa ? nomeDoAno(p, mapa, hojeISO()) : null;
+  const linha = (href, ic, sobre, titulo, texto) => `<a class="episodio" href="${href}"><span class="icone-redondo">${ic}</span><div><small>${sobre}</small><b>${titulo}</b><p>${texto}</p></div>${icone("seta")}</a>`;
+  return `<section class="cartao">
+    <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>A seguir na sua história</h2></div>
+    ${linha("#amor", icone("coracao"), `${emDias(s.amor.faltam)} · ${diaCurtoTxt(s.amor.iso)}`, "O seu melhor dia para o amor", `${s.amor.positivos[0] || "O céu fica a seu favor"}. Veja os outros dias fortes do mês.`)}
+    ${v ? linha("#ceu", icEventoCeu(v), `${emDias(v.faltam)} · ${diaCurtoTxt(isoDoInstante(v.t))}`, v.titulo, v.casa === casaJaDita ? v.texto : v.pergunta) : ""}
+    ${ano ? linha(`#ano/${p.id}`, icone("estrela"), `Mês ${ano.mes} de 12`, ano.titulo || "O seu ano astral", ano.mes >= 10 ? "O ciclo está chegando ao desfecho. Veja o que ele ainda reserva." : "Veja o que cada mês reserva até o próximo aniversário.")
+      : linha("#mapa/novo", icone("mapa"), "Falta uma peça", "Esta história fica bem mais sua com o seu mapa", "Com data, hora e cidade, as datas e as viradas passam a ser as do seu céu.")}
+  </section>`;
+}
+
+/** Previsão da semana ou do mês. */
+function blocoPeriodo(sig, mapa, tipo) {
+  const n = tipo === "semana" ? 7 : 30;
+  const inicio = diaVisto;
+  const pv = previsaoPeriodo({ sig, mapa }, inicio, n, TZ);
+  const atos = atosPeriodo({ sig, mapa }, inicio, n, TZ);
+  const entreDatas = (a) => (a.ini === a.fim ? diaCurtoTxt(a.ini) : `${diaCurtoTxt(a.ini)} a ${diaCurtoTxt(a.fim)}`);
+  const S = SIGNOS[sig];
+  const titulo = tipo === "semana" ? "Sua semana" : "Seus próximos 30 dias";
+  const faixa = `${diaCurtoTxt(inicio)} a ${diaCurtoTxt(somaDias(inicio, n - 1))}`;
+  const grafico = tipo === "semana"
+    ? `<div class="grafico-semana">${pv.dias.map((d) => `<div><i style="--a:${d.amor * 20}%;--t:${d.trabalho * 20}%"><span class="ga"></span><span class="gt"></span></i><small>${diaCurtoTxt(d.iso).split(",")[0].replace(".", "")}</small></div>`).join("")}</div>
+       <div class="legenda"><span><i class="la"></i>Amor</span><span><i class="lt"></i>Trabalho</span></div>`
+    : `<div class="mapa-calor">${semanaCab}${"<span class='vago'></span>".repeat(diaSemana(inicio))}${pv.dias.map((d) => `<span title="${diaCurtoTxt(d.iso)}: amor ${d.amor.toFixed(1)} de 5" style="--n:${d.amor.toFixed(2)}"><b>${Number(d.iso.slice(8))}</b></span>`).join("")}</div>
+       <div class="legenda"><span>Quanto mais rosa, melhor o dia para o amor</span></div>`;
+  return `
+    <section class="cartao seu-dia">
+      ${anel(Math.round(((pv.notas.amor + pv.notas.trabalho + pv.notas.energia) / 15) * 100), { tamanho: 104, rotulo: tipo === "semana" ? "a semana" : "o mês" })}
+      <div>
+        <div class="titulo-signo">${medalhao(sig, 34)}<div><h2>${titulo}</h2><span class="apagado">${S.nome}${mapa ? " · pelo seu mapa" : ""} · ${faixa}</span></div></div>
+      </div>
+      <div class="metricas">
+        <div class="metrica amor">${icone("coracao")}Amor${pontos(pv.notas.amor)}</div>
+        <div class="metrica">${icone("maleta")}Trabalho${pontos(pv.notas.trabalho)}</div>
+        <div class="metrica">${icone("raio")}Energia${pontos(pv.notas.energia)}</div>
+      </div>
+    </section>
+    <section class="cartao capitulo">
+      <span class="sobrancelha">${tipo === "semana" ? "A semana" : "O mês"} em três atos</span>
+      <ol class="atos">
+        <li><small>${entreDatas(atos.comeco)}</small><p>${cap(atos.comeco.texto)}.</p></li>
+        <li class="virada"><small>${atos.virada ? dataHoraTxt(atos.virada.t) : diaCurtoTxt(pv.melhorAmor.iso)} · o ponto de virada</small>${atos.virada ? `<b>${atos.virada.titulo}</b><p>${atos.virada.texto}</p>` : `<p>O melhor dia do período para o amor. Guarde espaço na agenda.</p>`}</li>
+        ${atos.final ? `<li><small>${entreDatas(atos.final)}</small><p>${cap(atos.final.texto)}.</p></li>` : ""}
+      </ol>
+      ${atos.depois ? `<p class="continua"><span>Continua ${quandoTxt(atos.depois.t, false)}</span>${atos.depois.titulo}. <em>${atos.depois.pergunta}</em></p>` : ""}
+    </section>
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("olho")}</span><h2>${tipo === "semana" ? "Dia a dia" : "Os melhores dias do mês"}</h2></div>
+      ${grafico}
+      <details style="margin-top:12px"><summary>O pano de fundo no céu</summary>${pv.intro.map((t) => `<p>${t}</p>`).join("")}</details>
+    </section>
+    <section class="destaques">
+      <div class="destaque amor">${icone("coracao")}<small>Melhor dia para o amor</small><b>${diaCurtoTxt(pv.melhorAmor.iso)}</b></div>
+      <div class="destaque">${icone("maleta")}<small>Melhor dia para o trabalho</small><b>${diaCurtoTxt(pv.melhorTrabalho.iso)}</b></div>
+      <div class="destaque atencao">${icone("alerta")}<small>Dia de ir com calma</small><b>${diaCurtoTxt(pv.atencao.iso)}</b></div>
+    </section>
+    ${pv.eventos.length ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("calendario")}</span><h2>Datas importantes</h2></div>${linhaTempo(pv.eventos)}</section>` : ""}
+    ${mapa ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("mapa")}</span><h2>Trânsitos no seu mapa</h2></div>
+      ${pv.transitos.length ? `<ul class="lista-itens">${pv.transitos.map((t) => `<li class="${t.natureza}"><b>${t.titulo}</b><small class="apagado" style="display:block">${t.ini === t.fim ? dataMesTxt(t.pico) : `${dataMesTxt(t.ini)} a ${dataMesTxt(t.fim)} · auge em ${dataMesTxt(t.pico)}`}</small><span>${t.texto}</span></li>`).join("")}</ul>` : `<p class="suave">Período tranquilo no seu mapa, sem trânsitos fortes.</p>`}
+    </section>` : `<a class="cartao atalho" href="#mapa/novo"><span class="icone-redondo">${icone("mapa")}</span><div><b>Quer a previsão pelo seu mapa?</b><small>Crie seu mapa e veja os trânsitos exatos do período</small></div>${icone("seta")}</a>`}
+    <a class="cartao atalho amor" href="#amor"><span class="icone-redondo">${icone("calendario")}</span><div><b>Melhores dias para o amor</b><small>Ranking dos próximos 30 dias</small></div>${icone("seta")}</a>`;
+}
 function telaHoje() {
   const ceu = ceuDoDia(diaVisto, TZ);
   const p = principal();
@@ -144,37 +292,40 @@ function telaHoje() {
     <section class="trilho-signos" aria-label="Escolha o signo">
       ${p ? `<button class="eu ${sel === "eu" ? "ativo" : ""}" data-signo="eu">${avatar(p.nome, 56)}<span>Você</span></button>` : ""}
       ${SIGNOS.map((s, i) => `<button class="${sel === i ? "ativo" : ""}" data-signo="${i}" aria-label="${s.nome} (${s.datas})">${medalhao(i, 56)}<span>${s.nome}</span></button>`).join("")}
-    </section>`;
+    </section>
+    ${sig !== null ? `<div class="alternador tres" role="tablist">${[["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(([k, n]) => `<button data-periodo="${k}" class="${periodo === k ? "ativo" : ""}">${n}</button>`).join("")}</div>` : ""}`;
 
-  if (sig === null) {
+  const mapaEu = sel === "eu" && p ? mapaDe(p) : null;
+  if (sig !== null && periodo !== "dia") {
+    h += blocoPeriodo(sig, mapaEu, periodo);
+  } else if (sig === null) {
     h += `<section class="cartao vazio">
       <div style="display:flex;justify-content:center;margin-bottom:10px">${icone("brilho", "grande")}</div>
       <h2>Seu horóscopo personalizado</h2>
       <p class="suave">Toque no seu signo acima ou crie seu mapa para ver trânsitos feitos só para você.</p>
       <a class="btn" href="#mapa/novo" style="margin-top:8px">${icone("mais")} Criar meu mapa</a></section>`;
   } else {
-    const hs = horoscopoSigno(sig, ceu, diaVisto);
+    const ctx = { sig, mapa: mapaEu };
+    const hs = horoscopoSigno(sig, ceu, diaVisto, mapaEu);
+    hs.notas.amor = notaAmor(ctx, diaVisto, TZ); // a mesma régua de "Melhores dias"
+    const capitulo = capituloDia(ctx, diaVisto, TZ);
     const geral = Math.round(((hs.notas.amor + hs.notas.trabalho + hs.notas.energia) / 15) * 100);
     const premium = premiumAtivo();
     h += `
+      ${blocoCapitulo(capitulo)}
       <section class="cartao seu-dia">
-        ${anel(geral, { tamanho: 112, rotulo: "seu dia" })}
-        <div>
-          <div class="titulo-signo">${medalhao(sig, 34)}<div><h2>${hs.signo.nome}</h2><span class="apagado">${hs.signo.datas}</span></div></div>
-          <p style="margin:6px 0 0">${hs.geral}</p>
-        </div>
+        ${anel(geral, { tamanho: 92, rotulo: "seu dia" })}
+        <div class="titulo-signo">${medalhao(sig, 34)}<div><h2>${hs.signo.nome}</h2><span class="apagado">${mapaEu?.casas ? "pelas casas do seu mapa" : hs.signo.datas}</span></div></div>
         <div class="metricas">
           <div class="metrica amor">${icone("coracao")}Amor${pontos(hs.notas.amor)}</div>
           <div class="metrica">${icone("maleta")}Trabalho${pontos(hs.notas.trabalho)}</div>
           <div class="metrica">${icone("raio")}Energia${pontos(hs.notas.energia)}</div>
         </div>
       </section>
-      <section class="cartao amor">
-        <div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><h2>Amor</h2>${pontos(hs.notas.amor)}</div>
-        <p>${hs.amor}</p>
-        <p class="suave">${hs.fase_amor}</p>
-      </section>
+      ${blocoArco(arcoAmor(ctx, diaVisto, TZ), capitulo.amor)}
       ${hs.avisos.map((a) => `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">${a}</p></section>`).join("")}
+      ${vocDoDia(diaVisto, TZ).map((v) => `<section class="cartao aviso">${icone("lua")}<p style="margin:0"><b>Lua fora de curso ${faixaHoras(v)}.</b> Bom para descansar, rever e curtir; evite começar coisas importantes ou tomar decisões nesse intervalo.</p></section>`).join("")}
+      ${blocoASeguir(aSeguir(ctx, diaVisto, TZ), sel === "eu" ? p : null, mapaEu, capitulo.continua?.casa)}
       <section class="cartao">
         <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>Seu dia em detalhes</h2>${premium ? "" : `<button class="selo-premium" data-premium>${icone("estrela")}Premium</button>`}</div>
         <div class="areas">${Object.values(hs.areas).sort((a, b) => (PREMIUM_LIGADO ? a.premium - b.premium : 0)).map((a) => `
@@ -198,8 +349,8 @@ function telaHoje() {
         </div>
       </section>`;
 
-    if (sel === "eu" && p) {
-      const mapa = mapaDe(p);
+    if (mapaEu) {
+      const mapa = mapaEu;
       const tr = transitosPessoais(mapa, ceu);
       const casaLua = luaNaCasaNatal(mapa, ceu);
       h += `<section class="cartao">
@@ -214,11 +365,14 @@ function telaHoje() {
   const [ca, cb] = estado.casal || [];
   if (perfil(ca) && perfil(cb)) {
     const A = perfil(ca), B = perfil(cb);
-    const hc = horoscopoCasal(mapaComposto(mapaDe(A), mapaDe(B)), ceu, diaVisto);
+    const cc = ctxCasal(A, B);
+    const hc = horoscopoCasal(cc.mapa, ceu, diaVisto);
+    hc.nota = notaAmor(cc, diaVisto, TZ);
     h += `<section class="cartao amor">
       <div class="cartao-cab"><div class="par-avatares" style="margin:0">${avatar(A.nome, 38)}${avatar(B.nome, 38)}</div><h2>${esc(primeiroNome(A.nome))} e ${esc(primeiroNome(B.nome))}</h2>${pontos(hc.nota)}</div>
       <p>${hc.texto}</p>
       ${hc.transitos.length ? `<ul class="lista-itens">${hc.transitos.map(item).join("")}</ul>` : ""}
+      <a class="btn sec bloco" href="#amor/casal">${icone("calendario")} Melhores dias para vocês</a>
     </section>`;
   }
 
@@ -247,20 +401,26 @@ function telaHoje() {
     diaVisto = n === 0 ? hojeISO() : somaDias(diaVisto, n);
     telaHoje();
   }));
-  $app.querySelectorAll("[data-premium]").forEach((b) => b.addEventListener("click", abrirPremium));
+  $app.querySelectorAll("[data-periodo]").forEach((b) => b.addEventListener("click", () => {
+    periodo = b.dataset.periodo;
+    const y = window.scrollY, x = document.querySelector(".trilho-signos").scrollLeft;
+    telaHoje();
+    document.querySelector(".trilho-signos").scrollLeft = x;
+    window.scrollTo(0, y);
+  }));
   // mostra o signo escolhido no trilho
   const ativo = $app.querySelector(".trilho-signos .ativo");
   if (ativo && !ativo.classList.contains("eu")) ativo.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
 // ---------- formulário de pessoa ----------
-function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar = null }) {
+function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar = null, editar = null }) {
   alvo.innerHTML = `
     <form class="cartao form-pessoa" autocomplete="off">
       <div class="cartao-cab"><span class="icone-redondo">${icone("pessoa")}</span><h2>${titulo}</h2></div>
-      <label>Nome <input name="nome" required maxlength="40" placeholder="Como quer ser chamado"></label>
+      <label>Nome <input name="nome" required maxlength="40" placeholder="Como prefere que te chamem"></label>
       <div class="linha2">
-        <label>Data <input name="data" type="date" required min="1900-01-01" max="2100-12-31"></label>
+        <label>Data <input name="data" type="date" required min="1900-01-01" max="${hojeISO()}"></label>
         <label>Hora <input name="hora" type="time"></label>
       </div>
       <label class="check"><input type="checkbox" name="semhora"> Não sei a hora (sem ascendente e casas)</label>
@@ -278,6 +438,11 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
   const lista = f.querySelector(".sugestoes");
   const erro = f.querySelector(".erro");
   let escolhida = null, timer = null, ctrl = null;
+  if (editar) {
+    f.nome.value = editar.nome; f.data.value = editar.data; f.hora.value = editar.hora;
+    f.semhora.checked = !editar.hora; f.hora.disabled = !editar.hora;
+    f.cidade.value = editar.local.nome; escolhida = editar.local;
+  }
 
   f.semhora.addEventListener("change", () => { f.hora.disabled = f.semhora.checked; if (f.semhora.checked) f.hora.value = ""; });
   f.cidade.addEventListener("input", () => {
@@ -305,13 +470,13 @@ function formPessoa(alvo, { titulo = "Dados de nascimento", aoSalvar, cancelar =
     if (!escolhida) { erro.textContent = "Escolha a cidade na lista de sugestões."; erro.hidden = false; return; }
     if (!f.semhora.checked && !f.hora.value) { erro.textContent = "Informe a hora ou marque “Não sei a hora”."; erro.hidden = false; return; }
     const p = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      id: editar?.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       nome: f.nome.value.trim(),
       data: f.data.value,
       hora: f.semhora.checked ? "" : f.hora.value,
       local: { nome: f.cidade.value, lat: escolhida.lat, lon: escolhida.lon, tz: escolhida.tz },
     };
-    estado.perfis.push(p);
+    if (editar) estado.perfis = estado.perfis.map((x) => (x.id === p.id ? p : x)); else estado.perfis.push(p);
     if (!estado.principal) estado.principal = p.id;
     salvar();
     aoSalvar(p);
@@ -335,6 +500,12 @@ function telaMapa([id]) {
   const sg = (lon) => signo(lon).signo;
   const sSol = sg(pl.sol.lon), sLua = sg(pl.lua.lon), sVen = sg(pl.venus.lon), sMar = sg(pl.marte.lon);
   const sAsc = mapa.casas ? sg(mapa.casas.asc) : null;
+  let luaOutra = "";
+  if (!mapa.horaConhecida) {
+    const meia = (d) => mapaNatal({ utc: localParaUtc(d, "00:00", p.local.tz), horaConhecida: false }).planetas[1].lon;
+    const s0 = sg(meia(p.data)), s1 = sg(meia(somaDias(p.data, 1)));
+    if (s0 !== s1) luaOutra = `${SIGNOS[s0].nome} para ${SIGNOS[s1].nome}`;
+  }
   const casaTxt = (x) => (x.casa ? ` · casa ${x.casa}` : "");
 
   const elem = { fogo: 0, terra: 0, ar: 0, água: 0 };
@@ -371,7 +542,7 @@ function telaMapa([id]) {
       <p class="apagado centro" style="margin-top:8px">${mapa.casas ? `Casas ${mapa.casas.sistema} · linhas azuis ajudam, vermelhas desafiam` : "Sem a hora de nascimento, o mapa não mostra ascendente nem casas, e a Lua pode variar alguns graus."}</p>
     </section>
     ${bloco(PLANETAS.sol.glifo, `Sol em ${SIGNOS[sSol].nome}${casaTxt(pl.sol)}`, "Sua essência", `<p>${SIGNOS[sSol].perfil}</p>${pl.sol.casa ? `<p class="suave">Na casa ${pl.sol.casa}, você brilha ${CASAS[pl.sol.casa - 1].em}.</p>` : ""}`)}
-    ${bloco(PLANETAS.lua.glifo, `Lua em ${SIGNOS[sLua].nome}${casaTxt(pl.lua)}`, "Suas emoções", `<p>${LUA_SIGNOS[sLua]}</p>`)}
+    ${bloco(PLANETAS.lua.glifo, `Lua em ${SIGNOS[sLua].nome}${casaTxt(pl.lua)}`, "Suas emoções", `<p>${LUA_SIGNOS[sLua]}</p>${luaOutra ? `<p class="suave">Nesse dia a Lua passou de ${luaOutra}. Só a hora de nascimento confirma qual é a sua.</p>` : ""}`)}
     ${sAsc !== null ? bloco("AC", `Ascendente em ${SIGNOS[sAsc].nome}`, "Como você chega", `<p>${ASC_SIGNOS[sAsc]}</p>`) : ""}
     <section class="cartao amor">
       <div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><div><span class="sobrancelha" style="margin-bottom:4px">Vênus em ${SIGNOS[sVen].nome}${casaTxt(pl.venus)}</span><h2>Como você ama</h2></div></div>
@@ -379,8 +550,13 @@ function telaMapa([id]) {
       <div class="cartao-cab" style="margin-top:16px"><span class="icone-redondo gl">${PLANETAS.marte.glifo}</span><div><span class="sobrancelha" style="margin-bottom:4px">Marte em ${SIGNOS[sMar].nome}${casaTxt(pl.marte)}</span><h2>Seu desejo</h2></div></div>
       <p>${MARTE_SIGNOS[sMar]}</p>
       ${mapa.casas ? `<p class="suave">Sua casa 7 (parcerias) começa em ${SIGNOS[sg(mapa.casas.cusps[6])].nome}: você se atrai por pessoas ${SIGNOS[sg(mapa.casas.cusps[6])].estilo}.</p>` : ""}
-      <a class="btn rosa bloco" href="#casal">${icone("coracao")} Ver compatibilidade com alguém</a>
+      <a class="btn rosa bloco" href="#relatorio/${p.id}">${icone("coracao")} Relatório do Amor completo</a>
+      <a class="btn sec bloco" href="#casal" style="margin-top:10px">${icone("amigos")} Ver compatibilidade com alguém</a>
     </section>
+    <a class="cartao atalho" href="#ano/${p.id}">
+      <span class="icone-redondo">${icone("estrela")}</span>
+      <div><b>Guia do Ano de ${esc(primeiroNome(p.nome))}</b><small>Revolução solar, grandes trânsitos e o ano mês a mês</small></div>${icone("seta")}
+    </a>
     <section class="cartao">
       <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>Elementos</h2></div>
       <div class="barras">${Object.entries(elem).map(([e, v]) => { const pc = Math.round((v / totalElem) * 100); return `<div class="barra" style="--v:${pc}%;--cor:${COR_ELEMENTO[e]}"><span>${ELEMENTOS[e].nome}</span><b>${pc}%</b><i></i></div>`; }).join("")}</div>
@@ -487,15 +663,20 @@ function telaCasal() {
 
     let blocoCasal = "";
     if (amor) {
-      const comp = mapaComposto(mA, mB);
+      const cc = ctxCasal(A, B), comp = cc.mapa;
       const pc = Object.fromEntries(comp.planetas.map((x) => [x.id, x]));
       const sg = (id) => signo(pc[id].lon).signo;
       const hc = horoscopoCasal(comp, ceuDoDia(hojeISO(), TZ), hojeISO());
+      hc.nota = notaAmor(cc, hojeISO(), TZ);
       blocoCasal = `
       <section class="cartao amor">
         <div class="cartao-cab"><span class="icone-redondo">${icone("sol")}</span><h2>Hoje para vocês</h2>${pontos(hc.nota)}</div>
         <p>${hc.texto}</p>
         ${hc.transitos.length ? `<ul class="lista-itens">${hc.transitos.map(item).join("")}</ul>` : ""}</section>
+      <a class="cartao atalho amor" href="#amor/casal">
+        <span class="icone-redondo">${icone("calendario")}</span>
+        <div><b>Melhores dias para vocês</b><small>Encontros, conversas e romance nos próximos 30 dias</small></div>${icone("seta")}
+      </a>
       <section class="cartao">
         <div class="cartao-cab"><span class="icone-redondo">${icone("mapa")}</span><div><span class="sobrancelha" style="margin-bottom:4px">Mapa composto</span><h2>O mapa do casal</h2></div></div>
         <p class="suave">Junta os dois mapas num só e mostra a relação como se ela fosse uma terceira pessoa.</p>
@@ -619,7 +800,7 @@ async function compartilhar(botao, dados) {
     const blob = await cardImagem(dados);
     const arquivo = new File([blob], "astral-compatibilidade.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [arquivo] })) {
-      await navigator.share({ files: [arquivo], title: "Astral", text: `${dados.titulo}: ${dados.nota}% de compatibilidade` });
+      await navigator.share({ files: [arquivo], title: "Astral", text: `${dados.titulo}: ${dados.nota}% de compatibilidade. Faça o seu: ${location.origin}${location.pathname}` });
     } else {
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: arquivo.name });
@@ -638,12 +819,9 @@ let mesVisto = null;
 function telaCeu() {
   if (!mesVisto) { const d = new Date(); mesVisto = [d.getFullYear(), d.getMonth() + 1]; }
   const [ano, mes] = mesVisto;
-  const { eventos, dias, retrogrados } = mesDoCeu(ano, mes, TZ);
+  const { eventos, dias, retrogrados, vocs } = mesDoCeu(ano, mes, TZ);
   const nomeMes = new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
   const hoje = hojeISO();
-  const quando = (t) => new Date(t).toLocaleString("pt-BR", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  const FASES_EV = ["🌑", "🌓", "🌕", "🌗"];
-  const icEvento = (e) => e.tipo === "fase" ? luaSVG(FASES_EV.indexOf(e.icone) * 90, 30, SUL) : e.icone;
 
   render(`
     <section class="ola"><span class="sobrancelha">Calendário do céu · ${ano}</span>
@@ -657,14 +835,20 @@ function telaCeu() {
         ${"<span></span>".repeat(dias[0].semana)}
         ${dias.map((d) => {
           const iso = `${ano}-${String(mes).padStart(2, "0")}-${String(d.dia).padStart(2, "0")}`;
-          return `<div class="cdia ${iso === hoje ? "hoje" : ""}" title="Lua em ${SIGNOS[d.luaSigno].nome}"><b>${d.dia}</b>${luaSVG(d.angulo, 22, SUL)}<small>${SIGNOS[d.luaSigno].glifo}</small></div>`;
+          return `<div class="cdia ${iso === hoje ? "hoje" : ""} ${d.eclipse ? "eclipse" : ""} ${d.voc ? "voc" : ""}" title="Lua em ${SIGNOS[d.luaSigno].nome}${d.eclipse ? " · eclipse" : ""}${d.voc ? " · Lua fora de curso" : ""}"><b>${d.dia}</b>${luaSVG(d.angulo, 22, SUL)}<small>${SIGNOS[d.luaSigno].glifo}</small></div>`;
         }).join("")}
       </div>
+      <div class="legenda"><span><i class="lv"></i>Lua fora de curso</span><span><i class="le"></i>Eclipse</span></div>
       <p class="apagado" style="margin-top:10px">Fase e signo da Lua ao meio-dia.</p></section>
     ${retrogrados.length ? `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">Retrógrados neste mês: <b>${retrogrados.join(", ")}</b>.</p></section>` : ""}
     <section class="cartao">
       <div class="cartao-cab"><span class="icone-redondo">${icone("calendario")}</span><h2>Eventos do mês</h2></div>
-      ${eventos.length ? `<ul class="linha-tempo">${eventos.map((e) => `<li class="ev-${e.tipo}"><span class="ev-ic">${icEvento(e)}</span><div><small>${quando(e.t)}</small><b>${e.titulo}</b><p>${e.texto}</p></div></li>`).join("")}</ul>` : `<p class="suave">Nenhum evento.</p>`}
+      ${eventos.length ? linhaTempo(eventos) : `<p class="suave">Nenhum evento.</p>`}
+    </section>
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("lua")}</span><h2>Lua fora de curso</h2></div>
+      <p class="suave">Entre o último aspecto da Lua num signo e a entrada no signo seguinte. Bom para descansar e concluir; evite começar coisas importantes.</p>
+      <ul class="lista-voc">${vocs.filter((v) => v.fim - v.inicio >= 3600000).map((v) => `<li><b>${dataHoraTxt(v.inicio)}</b><span>até ${dataHoraTxt(v.fim)} · Lua entra em ${SIGNOS[v.signoSeguinte].nome}</span></li>`).join("")}</ul>
     </section>`);
   $app.querySelectorAll("[data-mes]").forEach((b) => b.addEventListener("click", () => {
     let [a, m] = mesVisto;
@@ -675,6 +859,132 @@ function telaCeu() {
   }));
 }
 
+// ---------- subtelas: melhores dias, relatório do amor, guia do ano ----------
+const voltar = (href, txt) => `<a class="voltar" href="${href}">${icone("voltar")} ${txt}</a>`;
+const pedirMapa = (titulo, texto) => `${voltar("#hoje", "Hoje")}<section class="cartao vazio"><div style="display:flex;justify-content:center;margin-bottom:10px">${icone("mapa", "grande")}</div>
+  <h2>${titulo}</h2><p class="suave">${texto}</p><a class="btn" href="#mapa/novo" style="margin-top:8px">${icone("mais")} Criar meu mapa</a></section>`;
+
+const IDEIA_DIA = {
+  romance: ["Marque o encontro, faça o convite ou recrie o primeiro. O clima ajuda.", "Quem está só: aceite o convite que recusaria. Quem tem par: tirem uma hora só para vocês.", "Uma surpresa pequena rende mais do que um plano grande.", "Capriche no que você já sabe que agrada e conte um motivo para gostar de estar ali."],
+  conversa: ["Bom para dizer o que importa, combinar os próximos passos ou fazer as pazes.", "Faça a pergunta que você vem adiando. A resposta tende a vir com carinho.", "Conte o que tem sentido e ouça sem preparar a defesa."],
+  paixao: ["O desejo fala alto. Desligue o celular e deixe a noite sem hora para acabar.", "Tome a iniciativa sem rodeios: hoje o interesse aparece no olhar.", "Saiam do roteiro. A química responde bem a novidade."],
+};
+function telaAmor([quem]) {
+  const [ca, cb] = estado.casal || [];
+  const temCasal = !!(perfil(ca) && perfil(cb));
+  const casal = quem === "casal" && temCasal;
+  const p = principal();
+  const usaMapa = p && (estado.signo === null || estado.signo === undefined || estado.signo === "eu");
+  let ctx, titulo, base;
+  if (casal) {
+    const A = perfil(ca), B = perfil(cb);
+    ctx = ctxCasal(A, B);
+    titulo = `${esc(primeiroNome(A.nome))} e ${esc(primeiroNome(B.nome))}`;
+    base = "Pelo mapa do casal e pelo mapa de cada um";
+  } else if (usaMapa) {
+    ctx = { sig: signoSolar(p), mapa: mapaDe(p) };
+    titulo = "Seus melhores dias";
+    base = "Pelos trânsitos no seu mapa";
+  } else if (typeof estado.signo === "number") {
+    ctx = { sig: estado.signo };
+    titulo = `Melhores dias para ${SIGNOS[estado.signo].nome}`;
+    base = "Pelo signo solar. Com o seu mapa, o ranking fica bem mais preciso";
+  } else {
+    render(pedirMapa("Melhores dias para o amor", "Escolha um signo na tela Hoje ou crie seu mapa para ver o ranking dos próximos 30 dias."));
+    return;
+  }
+  const inicio = hojeISO();
+  const r = melhoresDiasAmor(ctx, inicio, 30, TZ);
+  const top = r.melhores.reduce((a, b) => (b.score > a.score ? b : a));
+  const ordem = [top, ...r.melhores.filter((d) => d !== top)];
+  const usadas = {};
+  const ideia = (tag) => { const l = IDEIA_DIA[tag]; usadas[tag] = (usadas[tag] ?? -1) + 1; return l[usadas[tag] % l.length]; };
+  const cartaoDia = (d) => `<section class="cartao dia-amor ${d === top ? "campeao" : ""}">
+      ${anel(d.score, { tamanho: 72, espessura: 10, cls: "mini" })}
+      <div><span class="sobrancelha">${d === top ? "O melhor de todos · " : ""}${TAGS_AMOR[d.tag]}</span><h2>${cap(diaCurtoTxt(d.iso))}</h2>
+        <p>${ideia(d.tag)}</p>
+        <ul>${d.positivos.map((x) => `<li>${x}</li>`).join("")}${d.negativos.slice(0, 1).map((x) => `<li class="neg">${x}</li>`).join("")}</ul></div>
+    </section>`;
+  const evitar = `${r.evitar.length ? `<section class="cartao aviso">${icone("alerta")}<div><b>Dias para ir com calma</b>${r.evitar.map((d) => `<p style="margin:6px 0 0"><b>${cap(diaCurtoTxt(d.iso))}:</b> ${d.negativos[0] || "clima morno para o romance"}.</p>`).join("")}</div></section>` : ""}`;
+  render(`
+    ${voltar(casal ? "#casal" : "#hoje", casal ? "Casal" : "Hoje")}
+    <section class="ola"><span class="sobrancelha">Próximos 30 dias</span><h1>${titulo}</h1><p class="suave">${base}.</p></section>
+    ${temCasal && p ? `<div class="alternador"><a href="#amor" class="${casal ? "" : "ativo"}">Só eu</a><a href="#amor/casal" class="${casal ? "ativo" : ""}">Casal</a></div>` : ""}
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("calendario")}</span><h2>Visão geral</h2></div>
+      <div class="mapa-calor">${semanaCab}${"<span class='vago'></span>".repeat(diaSemana(inicio))}${r.dias.map((d) => `<span class="${r.melhores.includes(d) ? "top" : ""}" style="--n:${(d.score / 20).toFixed(2)}" title="${diaCurtoTxt(d.iso)}: ${d.score}"><b>${Number(d.iso.slice(8))}</b></span>`).join("")}</div>
+      <div class="legenda"><span>Quanto mais rosa, melhor para o amor. Os dias com contorno são os cinco melhores.</span></div>
+    </section>
+    ${cartaoDia(ordem[0])}
+    ${continuacao(ordem.slice(1).map(cartaoDia).join("") + evitar, "Há mais quatro dias fortes neste mês")}
+    ${!ctx.mapa ? `<a class="btn bloco" href="#mapa/novo">${icone("mais")} Criar meu mapa</a>` : ""}`);
+}
+
+function telaRelatorio([id]) {
+  const p = perfil(id) || principal();
+  if (!p) { render(pedirMapa("Relatório do Amor", "Crie seu mapa para receber a leitura completa de como você ama, deseja e escolhe parceiros.")); return; }
+  const r = relatorioAmor(mapaDe(p));
+  const arco = arcoAmor({ sig: signoSolar(p), mapa: mapaDe(p) }, hojeISO(), TZ);
+  const S = (i) => SIGNOS[i].nome;
+  const cab = (ic, sobre, titulo) => `<div class="cartao-cab"><span class="icone-redondo gl">${ic}</span><div><span class="sobrancelha" style="margin-bottom:4px">${sobre}</span><h2>${titulo}</h2></div></div>`;
+  const casa = (c, n, titulo) => c ? `<section class="cartao">${cab(n, `Casa ${n} em ${S(c.signo)}`, titulo)}<p>${c.texto}</p>${c.planetas.length ? `<ul class="lista-simples">${c.planetas.map((x) => `<li>${x}.</li>`).join("")}</ul>` : ""}</section>` : "";
+  render(`
+    ${voltar(`#mapa/${p.id}`, "Mapa")}
+    <section class="ola"><span class="sobrancelha">Relatório do Amor</span><h1>A história de amor de ${esc(primeiroNome(p.nome))}</h1><p class="suave">${r.resumo}</p></section>
+    <section class="cartao amor">${cab(PLANETAS.venus.glifo, `Capítulo 1 · Vênus em ${S(r.venus.signo)}${r.venus.casa ? `, casa ${r.venus.casa}` : ""}`, "Seu jeito de amar")}
+      <p>${r.venus.texto}</p>${r.venus.casaTexto ? `<p class="suave">${r.venus.casaTexto}</p>` : ""}</section>
+    <section class="cartao">${cab(PLANETAS.marte.glifo, `Capítulo 2 · Marte em ${S(r.marte.signo)}${r.marte.casa ? `, casa ${r.marte.casa}` : ""}`, "O que acende você")}
+      <p>${r.marte.texto}</p>${r.marte.casaTexto ? `<p class="suave">${r.marte.casaTexto}</p>` : ""}
+      <p class="continua"><span>A seguir</span>O que atrai você nem sempre é o que te faz bem. É aí que nasce o padrão.</p></section>
+    ${continuacao(`
+    <section class="cartao amor">${cab(PLANETAS.lua.glifo, `Capítulo 3 · Vênus em ${S(r.venus.signo)}, Lua em ${S(r.lua)}`, "O padrão que se repete")}<p>${r.padrao}</p></section>
+    ${casa(r.casa5, 5, "Paquera e romance")}
+    ${casa(r.casa7, 7, "Quem você procura")}
+    ${casa(r.casa8, 8, "Intimidade")}
+    ${r.casa7 ? "" : `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">Com a hora de nascimento, o relatório também mostra a paquera (casa 5), o par ideal (casa 7) e a intimidade (casa 8).</p></section>`}
+    <section class="cartao">${cab("⚸", `Lilith em ${S(r.lilith.signo)}${r.lilith.casa ? `, casa ${r.lilith.casa}` : ""}`, "Seu lado oculto")}<p>${r.lilith.texto}</p></section>
+    ${r.aspectos.length ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("estrela")}</span><h2>Marcas do seu amor</h2></div>
+      <ul class="lista-itens">${r.aspectos.map((a) => `<li class="${a.natureza}"><b>${PLANETAS[a.a].nome} ${a.glifo} ${PLANETAS[a.b].nome}</b><span>${a.texto}</span></li>`).join("")}</ul></section>` : ""}
+    <section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><h2>Vênus que combinam com a sua</h2></div>
+      <p class="suave">Pessoas com Vênus nestes signos costumam falar a sua língua no amor.</p>
+      <div class="combina">${r.combina.map((i) => `<div>${medalhao(i, 44)}<span>${S(i)}</span></div>`).join("")}</div></section>
+    <section class="cartao amor">${cab(PLANETAS.venus.glifo, `Agora · até ${dataMesTxt(arco.fim)}`, `O capítulo em andamento: ${arco.titulo}`)}<p>${arco.meio}</p>
+      <p class="continua"><span>Continua em ${dataMesTxt(arco.fim)}</span>“${arco.proximo}”.</p></section>`, "O padrão que se repete no seu amor")}
+    <a class="btn rosa bloco" href="#casal">${icone("coracao")} Comparar com alguém</a>
+    <a class="btn sec bloco" href="#amor" style="margin-top:10px">${icone("calendario")} Melhores dias para o amor</a>`);
+}
+
+function telaAno([id]) {
+  const p = perfil(id) || principal();
+  if (!p) { render(pedirMapa("Guia do Ano", "Crie seu mapa para ver a sua revolução solar e o ano mês a mês.")); return; }
+  const g = guiaDoAno({ data: p.data, local: p.local }, mapaDe(p), hojeISO(), TZ);
+  const [hy, hm] = hojeISO().split("-").map(Number);
+  const LENTO_IC = { jupiter: "sorte", saturno: "alerta" };
+  const longa = (t) => new Date(t).toLocaleDateString("pt-BR", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" });
+  render(`
+    ${voltar(`#mapa/${p.id}`, "Mapa")}
+    <section class="ola"><span class="sobrancelha">Guia do Ano · revolução solar</span><h1>O ano de ${esc(primeiroNome(p.nome))}</h1>
+      <p class="suave">De ${longa(g.inicio)} a ${longa(g.fim)}, de um aniversário ao outro.</p></section>
+    <section class="cartao">
+      <div class="cartao-cab"><span class="icone-redondo">${icone("sol")}</span><div>${g.comHora ? `<span class="sobrancelha" style="margin-bottom:4px">Ascendente do ano em ${SIGNOS[g.ascSigno].nome}</span>` : ""}<h2>${g.titulo || "O seu ano"}</h2></div></div>
+      ${g.comHora ? `<p>${g.tom}</p><p>${g.foco}</p><p class="suave">${g.coracao}</p>` : `<p class="suave">Sem a hora de nascimento, o guia não calcula o ascendente nem as casas do ano. Os trânsitos e o mês a mês continuam valendo.</p>`}
+    </section>
+    <section class="cartao amor"><div class="cartao-cab"><span class="icone-redondo">${icone("coracao")}</span><h2>Amor no ano</h2></div>
+      <p>${g.amor}</p><p class="suave">O mês mais favorável para o amor é <b>${mesAnoTxt(g.melhorAmor.ano, g.melhorAmor.mes).toLowerCase()}</b>; para o trabalho, <b>${mesAnoTxt(g.melhorTrabalho.ano, g.melhorTrabalho.mes).toLowerCase()}</b>.</p></section>
+    ${continuacao(`
+    ${g.lentos.map((l) => `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone(LENTO_IC[l.id])}</span><h2>${l.id === "jupiter" ? "Onde está a sorte" : "Onde vem o desafio"}</h2></div><p>${l.texto}</p></section>`).join("")}
+    ${g.grandes.length ? `<section class="cartao"><div class="cartao-cab"><span class="icone-redondo">${icone("estrela")}</span><h2>Grandes trânsitos</h2></div>
+      <ul class="lista-itens">${g.grandes.map((t) => `<li class="${t.natureza}"><b>${t.titulo}</b><small class="apagado" style="display:block">${t.fim - t.ini < 86400000 * 3 ? dataMesTxt(t.pico) : `${dataMesTxt(t.ini)} a ${dataMesTxt(t.fim)}`}</small><span>${t.texto}</span></li>`).join("")}</ul></section>` : ""}
+    <section class="ola" style="margin-top:22px"><h2>O seu ano, capítulo a capítulo</h2></section>
+    ${g.meses.map((m, i) => {
+      const prox = g.meses[i + 1];
+      const atual = m.ano === hy && m.mes === hm;
+      return `<details class="cartao mes" ${atual ? "open" : ""}><summary><b><small>${i + 1} · ${mesAnoTxt(m.ano, m.mes)}</small>${m.titulo}</b>${atual ? `<span class="chip">agora</span>` : ""}<span class="mes-notas">${icone("coracao")}${pontos(m.amor)}${icone("maleta")}${pontos(m.trabalho)}</span></summary>
+        <p>${m.cena} ${m.venus}</p>${m.eventos.length ? linhaTempo(m.eventos, dataMesTxt) : ""}
+        ${prox ? `<p class="continua"><span>Próximo capítulo</span>“${prox.titulo}”, em ${mesAnoTxt(prox.ano, prox.mes).toLowerCase()}.</p>` : ""}</details>`;
+    }).join("")}`, "Os 12 capítulos do seu ano")}`);
+}
+
 // ---------- tela: perfis ----------
 function telaPerfis() {
   render(`<section class="ola"><span class="sobrancelha">Pessoas salvas</span><h1>Perfis</h1><p class="suave">Os dados ficam só neste aparelho.</p></section>
@@ -683,16 +993,22 @@ function telaPerfis() {
       return `<li>${avatar(p.nome, 48)}<div class="info"><b>${esc(p.nome)}</b>${p.id === estado.principal ? `<span class="selo">você</span>` : ""}<small>${s.glifo} ${s.nome} · ${dataCurta(p.data)} · ${esc(p.local.nome.split(",")[0])}</small></div>
         <div class="acoes-perfil"><a class="btn sec peq" href="#mapa/${p.id}">Mapa</a>
         ${p.id !== estado.principal ? `<button class="btn sec peq" data-principal="${p.id}">Sou eu</button>` : ""}
+        <button class="btn sec peq" data-editar="${p.id}">Editar</button>
         <button class="btn perigo peq" data-excluir="${p.id}" aria-label="Excluir ${esc(p.nome)}">${icone("lixo")}</button></div></li>`;
     }).join("")}</ul></section>` : `<section class="cartao vazio"><p class="suave">Nenhum perfil ainda.</p></section>`}
+    <div id="f"></div>
     <a class="btn bloco" href="#mapa/novo">${icone("mais")} Adicionar pessoa</a>
     ${PREMIUM_LIGADO ? `<section class="cartao" style="margin-top:22px">
       <div class="cartao-cab"><span class="icone-redondo">${icone("estrela")}</span><h2>Astral Premium</h2></div>
       <p class="suave">${estado.premium ? "Ativo neste aparelho." : premiumAtivo() ? "Prévia grátis liberada hoje." : "Leituras diárias de carreira, dinheiro e saúde."}</p>
       ${premiumAtivo() ? "" : `<button class="btn sec" data-premium>Conhecer</button>`}
     </section>` : ""}`);
-  $app.querySelector("[data-premium]")?.addEventListener("click", abrirPremium);
   $app.querySelectorAll("[data-principal]").forEach((b) => b.addEventListener("click", () => { estado.principal = b.dataset.principal; estado.signo = "eu"; salvar(); telaPerfis(); }));
+  $app.querySelectorAll("[data-editar]").forEach((b) => b.addEventListener("click", () => {
+    const f = $app.querySelector("#f");
+    formPessoa(f, { titulo: "Editar perfil", editar: perfil(b.dataset.editar), aoSalvar: telaPerfis, cancelar: () => (f.innerHTML = "") });
+    f.scrollIntoView({ behavior: "smooth" });
+  }));
   $app.querySelectorAll("[data-excluir]").forEach((b) => b.addEventListener("click", () => {
     const p = perfil(b.dataset.excluir);
     if (!confirm(`Excluir o perfil de ${p.nome}?`)) return;

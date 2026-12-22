@@ -2,8 +2,8 @@
 import { posicoes, julianDay, signo, aspectos, faseLua, norm, casaDe } from "./astro.js";
 import { localParaUtc } from "./geo.js";
 import {
-  SIGNOS, PLANETAS, DIA_LUA_CASA, AMOR_LUA_CASA, VENUS_CASA, MARTE_CASA, FASES, CORES,
-  TRANSITO_ACAO, NATAL_AREA, NATUREZA_TRANSITO, CASAL_LUA_CASA, CASAL_AREA, FACA_EVITE, AREAS,
+  SIGNOS, PLANETAS, MARTE_CASA, FASES, CORES,
+  TRANSITO_ACAO, NATAL_AREA, TRANSITO_FIM, CASAL_LUA_CASA, CASAL_AREA, FACA_EVITE, AREAS,
 } from "./textos.js";
 
 const CASAS_CURTO = ["identidade", "dinheiro", "comunicação", "família", "romance", "rotina e saúde",
@@ -21,7 +21,7 @@ function semente(str) {
 }
 
 /** Relação entre dois signos pela distância no zodíaco (aspecto por signo inteiro). */
-function relacao(s1, s2) {
+export function relacao(s1, s2) {
   const d = Math.min(norm((s1 - s2) * 30), norm((s2 - s1) * 30)) / 30;
   return { 0: 1, 1: 0, 2: 0.8, 3: -0.7, 4: 1, 5: -0.2, 6: -0.3 }[d];
 }
@@ -29,7 +29,17 @@ function relacao(s1, s2) {
 const estrelas = (x) => Math.max(1, Math.min(5, Math.round(x)));
 
 /** Céu de um dia (meio-dia no fuso informado). */
+const cacheCeu = new Map();
 export function ceuDoDia(dataISO, tz) {
+  const chave = dataISO + tz;
+  if (!cacheCeu.has(chave)) {
+    if (cacheCeu.size > 800) cacheCeu.clear();
+    cacheCeu.set(chave, calcularCeu(dataISO, tz));
+  }
+  return cacheCeu.get(chave);
+}
+
+function calcularCeu(dataISO, tz) {
   const utc = localParaUtc(dataISO, "12:00", tz);
   const jd = julianDay(utc);
   const pl = posicoes(jd);
@@ -39,9 +49,12 @@ export function ceuDoDia(dataISO, tz) {
   return { jd, planetas: pl, por, fase: { ...fase, ...FASES[idxFase], indice: idxFase } };
 }
 
-/** Horóscopo do dia para um signo solar (0 a 11). */
-export function horoscopoSigno(sig, ceu, dataISO) {
-  const casa = (id) => norm((signo(ceu.por[id].lon).signo - sig) * 30) / 30 + 1;
+/**
+ * Horóscopo do dia para um signo solar (0 a 11).
+ * mapa: se vier com casas (hora conhecida), as leituras usam as casas natais da pessoa.
+ */
+export function horoscopoSigno(sig, ceu, dataISO, mapa = null) {
+  const casa = (id) => (mapa?.casas ? casaDe(ceu.por[id].lon, mapa.casas.cusps) : norm((signo(ceu.por[id].lon).signo - sig) * 30) / 30 + 1);
   const lua = signo(ceu.por.lua.lon).signo;
   const venus = signo(ceu.por.venus.lon).signo;
   const marte = signo(ceu.por.marte.lon).signo;
@@ -82,14 +95,12 @@ export function horoscopoSigno(sig, ceu, dataISO) {
     areas,
     signo: SIGNOS[sig],
     indice: sig,
-    geral: DIA_LUA_CASA[casaLua - 1],
     faca: FACA_EVITE[casaLua - 1].faca,
     evite: FACA_EVITE[casaLua - 1].evite,
     casaLua,
-    amor: AMOR_LUA_CASA[casaLua - 1],
-    fase_amor: VENUS_CASA[casaVenus - 1],
     energia_txt: MARTE_CASA[casaMarte - 1],
     notas: { amor: estrelas(amor), trabalho: estrelas(trabalho), energia: estrelas(energia) },
+    bruto: { amor, trabalho, energia },
     numero: 1 + Math.floor(rnd() * 60),
     cor: CORES[Math.floor(rnd() * CORES.length)],
     avisos,
@@ -99,7 +110,8 @@ export function horoscopoSigno(sig, ceu, dataISO) {
 /** Trânsitos do dia sobre um mapa natal (horóscopo personalizado). */
 export function transitosPessoais(mapa, ceu) {
   const natais = mapa.planetas
-    .filter((p) => NATAL_AREA[p.id])
+    // Sem a hora, a Lua natal pode errar até 7°: não serve para trânsitos.
+    .filter((p) => NATAL_AREA[p.id] && (p.id !== "lua" || mapa.horaConhecida))
     .map((p) => ({ id: p.id, lon: p.lon }));
   if (mapa.casas) {
     natais.push({ id: "asc", lon: mapa.casas.asc }, { id: "mc", lon: mapa.casas.mc });
@@ -117,13 +129,19 @@ export function transitosPessoais(mapa, ceu) {
     return {
       ...a,
       titulo: `${PLANETAS[a.a].nome} ${a.aspecto.glifo} ${PLANETAS[a.b].nome} natal`,
-      texto: `${cap(TRANSITO_ACAO[a.a])} ${NATAL_AREA[a.b]} ${NATUREZA_TRANSITO[nat]}`,
+      texto: `${cap(TRANSITO_ACAO[a.a])} ${NATAL_AREA[a.b]}. ${TRANSITO_FIM[a.a][nat]}`,
       natureza: nat,
     };
   });
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const FIM_CASAL = {
+  harmonia: "Fica mais fácil se entender; aproveitem para ficar por perto.",
+  tensao: "Um pouco de atrito é natural: combinem antes de reagir.",
+  fusao: "O tema toma conta do dia de vocês e pede uma conversa.",
+};
 
 /** Horóscopo do dia para um casal, a partir do mapa composto. */
 export function horoscopoCasal(composto, ceu, dataISO) {
@@ -151,7 +169,7 @@ export function horoscopoCasal(composto, ceu, dataISO) {
       ...a,
       natureza: a.aspecto.natureza,
       titulo: `${PLANETAS[a.a].nome} ${a.aspecto.glifo} ${PLANETAS[a.b].nome} do casal`,
-      texto: `${cap(TRANSITO_ACAO[a.a])} ${CASAL_AREA[a.b]} ${NATUREZA_TRANSITO[a.aspecto.natureza]}`,
+      texto: `${cap(TRANSITO_ACAO[a.a])} ${CASAL_AREA[a.b]}. ${FIM_CASAL[a.aspecto.natureza]}`,
     })),
   };
 }

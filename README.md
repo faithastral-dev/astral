@@ -6,10 +6,14 @@ App web instalável (PWA), sem dependências e sem servidor próprio. Funciona n
 
 ## O que faz
 
-- **Hoje**: horóscopo do dia por signo, com amor em destaque, notas de trabalho e energia, fase da Lua e avisos de retrógrados. Com um perfil salvo, mostra também os trânsitos do dia sobre o seu mapa.
-- **Mapa**: mapa astral completo a partir de data, hora e cidade de nascimento. Inclui roda em SVG, planetas, casas (Placidus), elementos, aspectos e interpretações. O foco está no amor: Vênus, Marte e a casa 7.
-- **Casal**: sinastria entre dois mapas, com nota geral e notas para atração, emoção, comunicação e futuro. Também tem um teste rápido só pelos signos.
-- **Perfis**: as pessoas ficam salvas só no aparelho, no `localStorage`.
+- **Hoje**: o dia contado como capítulo (manchete, momento com hora, virada e o que vem depois), com leitura do dia, da semana e do mês, áreas da vida, arco do amor e avisos de retrógrados e de Lua fora de curso. Com um perfil salvo, usa as casas do mapa e mostra os trânsitos pessoais.
+- **Melhores dias para o amor** (`#amor` e `#amor/casal`): ranking dos próximos 30 dias, com o motivo de cada um.
+- **Mapa**: mapa astral completo a partir de data, hora e cidade de nascimento, com roda, planetas, casas (Placidus), elementos, aspectos e interpretações. Daqui saem o **Relatório do Amor** (`#relatorio/<id>`) e o **Guia do Ano**, com revolução solar (`#ano/<id>`).
+- **Casal**: sinastria nos modos amor, amizade, família e trabalho, mapa composto e o dia do casal. Também tem um teste rápido só pelos signos.
+- **Céu**: calendário do mês com fases, signo da Lua, eclipses, Lua fora de curso, ingressos e retrógrados.
+- **Perfis**: as pessoas ficam salvas só no aparelho, no `localStorage`, e podem ser editadas.
+
+O premium está desligado: tudo é livre. Para ligar os trechos fechados, mude `PREMIUM_LIGADO` para `true` em `js/app.js`. Ainda não há pagamento.
 
 ## Como funciona
 
@@ -17,9 +21,12 @@ App web instalável (PWA), sem dependências e sem servidor próprio. Funciona n
 |---|---|
 | `js/astro.js` | Posições dos planetas pelo método de Paul Schlyter (erro de cerca de 1' frente às efemérides), casas Placidus e aspectos |
 | `js/geo.js` | Busca de cidades na API gratuita do Open-Meteo e conversão de fuso histórico com `Intl` (inclui o horário de verão antigo do Brasil) |
-| `js/horoscopo.js` | Horóscopo do dia gerado a partir do céu real: Lua, Vênus e Marte por casa solar |
-| `js/sinastria.js` | Compatibilidade amorosa |
-| `js/textos.js` | Todos os textos em pt-BR |
+| `js/calendario.js` | Fases, eclipses, ingressos, estações e Lua fora de curso |
+| `js/horoscopo.js` | Horóscopo do dia a partir do céu real, pelas casas do mapa ou pelas casas solares |
+| `js/previsoes.js` | Semana e mês, melhores dias para o amor, Relatório do Amor e Guia do Ano |
+| `js/narrativa.js` | Monta a história: capítulo do dia, arco do amor, atos e "continua" |
+| `js/sinastria.js` | Compatibilidade e mapa composto |
+| `js/textos.js`, `js/textos-amor.js`, `js/textos-historia.js` | Todos os textos em pt-BR |
 | `js/roda.js` | Desenho da roda do mapa |
 | `js/app.js` | Telas e navegação |
 | `sw.js` | Funcionamento offline. **Aumente `VERSAO` ao publicar mudanças.** |

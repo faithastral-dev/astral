@@ -202,6 +202,21 @@ export function posicoes(jd, ids = PLANETAS_IDS) {
   });
 }
 
+/** Só as longitudes (mais rápido que posicoes, sem velocidade). Devolve { id: lon }. */
+export function longitudes(jd, ids = PLANETAS_IDS) {
+  const d = jd - 2451543.5;
+  const r = {};
+  for (const id of ids) r[id] = geocentrica(id, d).lon;
+  return r;
+}
+
+/** Lilith (Lua Negra média): apogeu médio da órbita lunar (Meeus, perigeu médio + 180°). */
+export function lilith(jd) {
+  const T = (jd - 2451545) / 36525;
+  const perigeu = 83.3532465 + 4069.0137287 * T - 0.01032 * T * T - (T * T * T) / 80053 + (T ** 4) / 18999000;
+  return norm(perigeu + 180);
+}
+
 /** Obliquidade média da eclíptica. */
 export function obliquidade(jd) {
   const T = (jd - 2451545) / 36525;
