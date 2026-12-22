@@ -674,7 +674,7 @@ export const AREAS = {
     ],
   },
   familia: {
-    nome: "Família", icone: "casa", casas: [4], regente: "lua", premium: true,
+    nome: "Família", icone: "casa", casas: [4], regente: "lua", premium: false,
     bom: [
       "Clima acolhedor em casa. Ótimo dia para reunir a família ou ligar para quem está longe.",
       "Conversas familiares fluem. Bom momento para resolver um assunto antigo com carinho.",
@@ -737,7 +737,7 @@ export const AREAS = {
     ],
   },
   amizades: {
-    nome: "Amizades", icone: "amigos", casas: [11, 3], regente: "mercurio", premium: true,
+    nome: "Amizades", icone: "amigos", casas: [11, 3], regente: "mercurio", premium: false,
     bom: [
       "Amigos trazem alegria e boas notícias. Ótimo dia para marcar um encontro.",
       "Você está sociável e magnético. Novas amizades podem surgir.",

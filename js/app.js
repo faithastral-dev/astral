@@ -94,13 +94,11 @@ function abrirPremium() {
   fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true" aria-label="Astral Premium">
     <span class="sobrancelha" style="color:var(--ouro)">Astral Premium</span>
     <h2>Seu dia completo, área por área</h2>
-    <p class="suave">Leituras diárias de Profissional, Família, Dinheiro, Saúde e Amizades, calculadas com o céu real sobre o seu signo.</p>
+    <p class="suave">Leituras diárias de Profissional, Dinheiro e Saúde, calculadas com o céu real sobre o seu signo.</p>
     <ul>
       <li>${icone("maleta")} Carreira e trabalho todos os dias</li>
-      <li>${icone("casa")} Família e vida em casa</li>
       <li>${icone("sorte")} Dinheiro e oportunidades</li>
       <li>${icone("raio")} Saúde e disposição</li>
-      <li>${icone("amigos")} Amizades e vida social</li>
     </ul>
     <button class="btn bloco" disabled>Assinatura em breve</button>
     <button class="btn sec bloco" data-previa>Ver uma prévia grátis hoje</button>
@@ -176,7 +174,7 @@ function telaHoje() {
       ${hs.avisos.map((a) => `<section class="cartao aviso">${icone("alerta")}<p style="margin:0">${a}</p></section>`).join("")}
       <section class="cartao">
         <div class="cartao-cab"><span class="icone-redondo">${icone("brilho")}</span><h2>Seu dia em detalhes</h2>${premium ? "" : `<button class="selo-premium" data-premium>${icone("estrela")}Premium</button>`}</div>
-        <div class="areas">${Object.values(hs.areas).map((a) => `
+        <div class="areas">${Object.values(hs.areas).sort((a, b) => a.premium - b.premium).map((a) => `
           <div class="area ${a.premium && !premium ? "travada" : ""}">
             <div class="area-cab">${icone(a.icone)}<b>${a.nome}</b>${pontos(a.nota)}</div>
             <p>${a.texto}</p>
@@ -687,7 +685,7 @@ function telaPerfis() {
     <a class="btn bloco" href="#mapa/novo">${icone("mais")} Adicionar pessoa</a>
     <section class="cartao" style="margin-top:22px">
       <div class="cartao-cab"><span class="icone-redondo">${icone("estrela")}</span><h2>Astral Premium</h2></div>
-      <p class="suave">${estado.premium ? "Ativo neste aparelho." : premiumAtivo() ? "Prévia grátis liberada hoje." : "Leituras diárias de carreira, família, dinheiro, saúde e amizades."}</p>
+      <p class="suave">${estado.premium ? "Ativo neste aparelho." : premiumAtivo() ? "Prévia grátis liberada hoje." : "Leituras diárias de carreira, dinheiro e saúde."}</p>
       ${premiumAtivo() ? "" : `<button class="btn sec" data-premium>Conhecer</button>`}
     </section>`);
   $app.querySelector("[data-premium]")?.addEventListener("click", abrirPremium);
