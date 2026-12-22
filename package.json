@@ -1,0 +1,11 @@
+{
+  "name": "horoscopo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "App de horóscopo, mapa astral e compatibilidade amorosa (PWA, sem dependências).",
+  "scripts": {
+    "test": "node tests/astro.test.mjs && node tests/app.test.mjs",
+    "dev": "python -m http.server 5173"
+  }
+}
